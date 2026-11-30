@@ -52,7 +52,7 @@ export type CaseItem = {
 	industry: string | null;
 	tech: string[];
 	summary: string | null;
-	results: string[];
+	point: string | null;
 };
 
 export const cases: CaseItem[] = caseData;

@@ -63,7 +63,7 @@ llms = (root / 'static/llms.txt').read_text(encoding='utf-8')
 check('sitemap lists only the three tops', sitemap.count('<loc>') == 3 and '/cases/' not in sitemap)
 check('llms.txt has no case pages or personal detail', '/cases/' not in llms and not [w for w in PERSONAL if w in llms])
 site_data = (root / 'src/lib/corp/cases.json').read_text(encoding='utf-8')
-check('site data holds company-level facts only', sorted(cases[0]) == ['featured', 'industry', 'results', 'slug', 'summary', 'tech', 'title'] and not re.search(r'(19|20)\d\d年', site_data) and not [w for w in PERSONAL + ['業務委託'] if w in site_data])
+check('site data holds company-level facts only', sorted(cases[0]) == ['featured', 'industry', 'point', 'slug', 'summary', 'tech', 'title'] and not re.search(r'(19|20)\d\d年', site_data) and not [w for w in PERSONAL + ['業務委託'] if w in site_data])
 
 with sync_playwright() as p:
     executable = os.environ.get('CHROMIUM_PATH')
@@ -99,13 +99,19 @@ with sync_playwright() as p:
     check('cases do not link to detail pages', page.locator('#cases a').count() == 0)
     for i, case in enumerate(featured):
         card = page.locator('.stack .case').nth(i)
-        check(f'card {i + 1}: summary equals the manuscript', texts(card.locator('.summary')) == ([case['summary']] if case['summary'] else []))
+        check(f'card {i + 1}: what the system is, as in the site data', texts(card.locator('.summary')) == ([case['summary']] if case['summary'] else []))
+        check(f'card {i + 1}: optional second sentence, as in the site data', texts(card.locator('.point')) == ([case['point']] if case['summary'] and case['point'] else []))
+        check(f'card {i + 1}: at most 110 characters of description', len(case['summary'] or '') + len(case['point'] or '') <= 110)
         check(f'card {i + 1}: industry tag', texts(card.locator('.tag')) == ([case['industry']] if case['industry'] else []))
-        check(f'card {i + 1}: result lines equal the manuscript', texts(card.locator('.results li')) == case['results'])
+        check(f'card {i + 1}: five technology chips at most', texts(card.locator('.tech .chip')) == case['tech'][:5] + ([f"+{len(case['tech']) - 5}"] if len(case['tech']) > 5 else []))
+        check(f'card {i + 1}: no separate result lines', card.locator('.results, .body li:not(.chip)').count() == 0)
         check(f'card {i + 1}: no team, role or engagement rows', card.locator('dl, dt, dd').count() == 0)
     check('other cases listed', page.locator('.others .row').count() == len(cases) - len(featured))
     check('other case titles equal the manuscript', texts(page.locator('.others .row-title')) == [c['title'] for c in cases if not c['featured']])
     check('other cases show the summary', texts(page.locator('.others .row-sub')) == [c['summary'] for c in cases if not c['featured'] and c['summary']])
+    check('other cases show the industry where there is one', texts(page.locator('.others .tag')) == [c['industry'] for c in cases if not c['featured'] and c['industry']])
+    for i, case in enumerate(c for c in cases if not c['featured']):
+        check(f'other case {i + 1}: three technology chips at most', texts(page.locator('.others .row').nth(i).locator('.chip')) == case['tech'][:3] + ([f"+{len(case['tech']) - 3}"] if len(case['tech']) > 3 else []))
     check('no engagement period on the cases', not re.search(r'(19|20)\d\d年', page.locator('#cases').text_content()))
     found = [w for w in PERSONAL if w in page.locator('main').text_content()]
     check(f'no personal detail on the page: {found}', not found)

@@ -19,10 +19,7 @@
 			"GitHub Actions"
 		],
 		"summary": "不動産会社が顧客向けの不動産の相談などをAIアバターで行うチャットシステムを、0から立ち上げることでした。",
-		"results": [
-			"インフラからアプリまで一貫して設計・構築し、予定どおりリリースしました。",
-			"TerraformとServerless Frameworkの使い分けで、運用しやすいインフラにしました。"
-		]
+		"point": null
 	},
 	{
 		"slug": "ai-training",
@@ -48,10 +45,7 @@
 			"GitHub Actions"
 		],
 		"summary": "企業の社員研修を支援する、AI駆動の研修管理SaaSです。",
-		"results": [
-			"インフラからアプリまで一貫して設計・構築し、AI研修SaaSの立ち上げに貢献しました。",
-			"AWSのマネージドサービスを使い分け、ECS Fargate、SQS、MediaConvertによる拡張性の高いAI処理基盤を構築しました。"
-		]
+		"point": null
 	},
 	{
 		"slug": "media-ops",
@@ -76,10 +70,7 @@
 			"Claude Code"
 		],
 		"summary": null,
-		"results": [
-			"3プロダクトを並行開発し、すべてリリースしました。",
-			"AI活用でコードレビュー時間を大幅削減しました。"
-		]
+		"point": null
 	},
 	{
 		"slug": "sales-crm",
@@ -103,10 +94,7 @@
 			"OpenSearch"
 		],
 		"summary": "営業担当者が取引先や営業活動を記録できる顧客管理システムの新規開発です。",
-		"results": [
-			"未整備だった運用環境を1から作り、安定したリリース体制にしました。",
-			"PoCにより名刺機能を導入しました。"
-		]
+		"point": null
 	},
 	{
 		"slug": "daily-report",
@@ -126,10 +114,7 @@
 			"Windows Server 2016"
 		],
 		"summary": "施工会社の日報・作業時間管理システムです。",
-		"results": [
-			"社内のアカウントを一元管理するActive Directoryを使ったLDAP認証をLaravelに実装しました。",
-			"Laravelのデフォルト認証をカスタマイズし、社内Active Directory連携を実現しました。"
-		]
+		"point": null
 	},
 	{
 		"slug": "sso",
@@ -147,8 +132,6 @@
 			"AmazonLinux2"
 		],
 		"summary": "資格対策サイトと姉妹サイトの認証をSSO化しました。",
-		"results": [
-			"要件定義から実装・デプロイまで一貫して担当し、IdPを構築して連携を実装しました。"
-		]
+		"point": null
 	}
 ]

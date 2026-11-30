@@ -100,12 +100,13 @@
 								{#if item.industry}<span class="tag plain">{item.industry}</span>{/if}
 							</p>
 							<h3>{item.title}</h3>
-							{#if item.summary}<p class="summary">{item.summary}</p>{/if}
-							<ul class="results">
-								{#each item.results as line (line)}
-									<li>{line}</li>
-								{/each}
-							</ul>
+							{#if item.summary}
+								<p class="about">
+									<span class="summary">{item.summary}</span>{#if item.point}<span class="point"
+											>{item.point}</span
+										>{/if}
+								</p>
+							{/if}
 							<ul class="tech">
 								{#each item.tech.slice(0, 5) as tech (tech)}
 									<li class="chip">{tech}</li>
@@ -135,8 +136,17 @@
 							decoding="async"
 						/>
 						<div class="row-main">
+							{#if item.industry}<p class="row-kicker"><span class="tag plain">{item.industry}</span></p>{/if}
 							<p class="row-title">{item.title}</p>
 							{#if item.summary}<p class="row-sub">{item.summary}</p>{/if}
+							<ul class="tech row-tech">
+								{#each item.tech.slice(0, 3) as tech (tech)}
+									<li class="chip">{tech}</li>
+								{/each}
+								{#if item.tech.length > 3}
+									<li class="chip more">+{item.tech.length - 3}</li>
+								{/if}
+							</ul>
 						</div>
 					</li>
 				{/each}
@@ -243,38 +253,19 @@
 		line-height: 1.45;
 		color: var(--ink);
 	}
-	.summary {
-		margin-top: 12px;
-	}
-	.results {
-		display: grid;
-		gap: 8px;
-		margin-top: 18px;
-		padding-top: 18px;
-		border-top: 1px solid var(--line);
-	}
-	.results li {
-		position: relative;
-		padding-left: 26px;
-		font-size: 15px;
-		line-height: 1.75;
+	.about {
+		margin-top: 14px;
+		font-size: 16px;
+		line-height: 1.85;
 		color: var(--ink);
-	}
-	.results li::before {
-		content: '';
-		position: absolute;
-		left: 2px;
-		top: 0.86em;
-		width: 14px;
-		height: 2px;
-		border-radius: 2px;
-		background: var(--blue);
 	}
 	.tech {
 		display: flex;
 		flex-wrap: wrap;
 		gap: 6px;
 		margin-top: 22px;
+		padding-top: 20px;
+		border-top: 1px solid var(--line);
 	}
 	.chip.more {
 		background: var(--pale);
@@ -314,7 +305,7 @@
 	.row {
 		display: grid;
 		grid-template-columns: auto minmax(0, 1fr);
-		align-items: center;
+		align-items: start;
 		gap: clamp(14px, 2.4vw, 32px);
 		padding: 20px clamp(4px, 1.2vw, 20px);
 		border-bottom: 1px solid var(--line);
@@ -329,6 +320,21 @@
 	.row-main {
 		display: grid;
 		gap: 2px;
+		min-width: 0;
+	}
+	.row-kicker {
+		margin-bottom: 4px;
+	}
+	.row-tech {
+		margin-top: 10px;
+		padding-top: 0;
+		border-top: 0;
+	}
+	.row-tech .chip {
+		min-height: 26px;
+		padding: 1px 10px;
+		font-size: 12px;
+		white-space: normal;
 	}
 	.row-title {
 		font-size: clamp(17px, 1.7vw, 22px);
