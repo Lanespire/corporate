@@ -166,6 +166,7 @@ with sync_playwright() as p:
             route.continue_()
 
     page.route(base + '/', post_route)
+    page.evaluate("window.__leads = []; window.addEventListener('lanespire:lead', (e) => window.__leads.push(e.detail && e.detail.form))")
     page.locator('#services .link').first.click()
     form = page.locator('#contact-form')
     check('service link preselects the subject', form.locator('[name="subject"]').input_value() == 'AI導入・活用支援')
@@ -187,6 +188,7 @@ with sync_playwright() as p:
     check('copy button appears after a failed send', page.locator('#copy-contact').is_visible())
     page.screenshot(path=str(out / 'desktop-confirm-failed.png'))
     check('failed request never claims success', not page.locator('#form-status').inner_text())
+    check('failed request fires no lead event', page.evaluate('window.__leads.length') == 0)
     page.locator('#send-contact').evaluate('(e) => { e.click(); e.click(); }')
     page.wait_for_function('!document.querySelector("#contact-dialog").open')
     check('duplicate sends guarded', len(posts) == 2)
@@ -194,6 +196,7 @@ with sync_playwright() as p:
     check('all form fields posted', all(k in posts[-1] for k in ['bot-field', 'company', 'name', 'email', 'subject', 'message']))
     check('successful submission clears form', form.locator('[name="message"]').input_value() == '')
     check('success feedback shown', '受け付けました' in page.locator('#form-status').inner_text())
+    check('successful submission fires one lead event for GA4', page.evaluate('window.__leads') == ['contact'])
     page.locator('.footer button').click()
     check('privacy dialog opens', page.locator('#privacy-dialog').evaluate('(e) => e.open'))
     privacy = page.locator('#privacy-dialog').inner_text()
