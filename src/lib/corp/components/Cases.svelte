@@ -108,11 +108,11 @@
 								{/each}
 							</ul>
 							<ul class="tech">
-								{#each item.tech.slice(0, 6) as tech (tech)}
+								{#each item.tech.slice(0, 5) as tech (tech)}
 									<li class="chip">{tech}</li>
 								{/each}
-								{#if item.tech.length > 6}
-									<li class="chip more">+{item.tech.length - 6}</li>
+								{#if item.tech.length > 5}
+									<li class="chip more">+{item.tech.length - 5}</li>
 								{/if}
 							</ul>
 						</div>

@@ -69,7 +69,6 @@ export const casesSection = {
 	more: 'ほかの事例'
 };
 
-
 type Asset = { card: ImageSize; detail: ImageSize };
 type ImageSize = { src: string; width: number; height: number };
 const manifest: Record<string, Asset> = JSON.parse(manifestSource);
