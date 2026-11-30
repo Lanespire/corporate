@@ -7,8 +7,6 @@
 
 	const featured = cases.filter((item) => item.featured);
 	const others = cases.filter((item) => !item.featured);
-	const metaOf = (item: (typeof cases)[number], key: string) =>
-		item.meta.find((row) => row.k === key)?.v ?? '';
 
 	let stack: HTMLElement | undefined = $state();
 	let stacked = $state(false);
@@ -66,7 +64,6 @@
 	});
 </script>
 
-<!-- eslint-disable svelte/no-navigation-without-resolve -- Served from the domain root; links are fixed paths. -->
 <section class="section cases cv" id="cases" aria-labelledby="cases-title">
 	<span id="works" class="anchor"></span>
 	<span id="products" class="anchor"></span>
@@ -100,42 +97,24 @@
 						<div class="body">
 							<p class="kicker">
 								<span class="no">CASE {String(i + 1).padStart(2, '0')}</span>
-								{#if item.label}<span class="tag">{item.label}</span>{/if}
-								{#if metaOf(item, '業種')}<span class="tag plain">{metaOf(item, '業種')}</span>{/if}
+								{#if item.industry}<span class="tag plain">{item.industry}</span>{/if}
+								<span class="period">{item.period}</span>
 							</p>
-							<h3>
-								<a href="/cases/{item.slug}">{item.title}</a>
-							</h3>
-							<p class="summary">{item.summary}</p>
-							<dl class="facts">
-								{#each ['期間', '体制', '担当範囲'] as key (key)}
-									{#if metaOf(item, key)}
-										<div>
-											<dt>{key}</dt>
-											<dd>{metaOf(item, key)}</dd>
-										</div>
-									{/if}
-								{/each}
-							</dl>
+							<h3>{item.title}</h3>
+							{#if item.summary}<p class="summary">{item.summary}</p>{/if}
 							<ul class="results">
 								{#each item.results as line (line)}
 									<li>{line}</li>
 								{/each}
 							</ul>
-							<div class="foot">
-								<ul class="tech">
-									{#each item.tech.slice(0, 5) as tech (tech)}
-										<li class="chip">{tech}</li>
-									{/each}
-									{#if item.tech.length > 5}
-										<li class="chip more">+{item.tech.length - 5}</li>
-									{/if}
-								</ul>
-								<span class="read" aria-hidden="true">
-									{casesSection.read}
-									<svg class="arr" viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6" /></svg>
-								</span>
-							</div>
+							<ul class="tech">
+								{#each item.tech.slice(0, 6) as tech (tech)}
+									<li class="chip">{tech}</li>
+								{/each}
+								{#if item.tech.length > 6}
+									<li class="chip more">+{item.tech.length - 6}</li>
+								{/if}
+							</ul>
 						</div>
 					</article>
 				</li>
@@ -146,28 +125,21 @@
 			<h3 class="others-title" data-reveal use:reveal>{casesSection.more}</h3>
 			<ul>
 				{#each others as item, i (item.slug)}
-					<li data-reveal use:reveal style="--d:{i * 90}ms">
-						<a class="row" href="/cases/{item.slug}">
-							<img
-								class="row-thumb"
-								src="/corporate/cases/{item.slug}-800.webp"
-								width="800"
-								height="600"
-								alt=""
-								loading="lazy"
-								decoding="async"
-							/>
-							<span class="row-main">
-								<span class="row-title">{item.title}</span>
-								<span class="row-sub">{metaOf(item, '期間')}／{metaOf(item, '担当範囲')}</span>
-							</span>
-							<span class="row-tag">
-								{#if item.label}<span class="tag">{item.label}</span>{/if}
-							</span>
-							<span class="row-go" aria-hidden="true">
-								<svg class="arr" viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6" /></svg>
-							</span>
-						</a>
+					<li class="row" data-reveal use:reveal style="--d:{i * 90}ms">
+						<img
+							class="row-thumb"
+							src="/corporate/cases/{item.slug}-800.webp"
+							width="800"
+							height="600"
+							alt=""
+							loading="lazy"
+							decoding="async"
+						/>
+						<div class="row-main">
+							<p class="row-title">{item.title}</p>
+							{#if item.summary}<p class="row-sub">{item.summary}</p>{/if}
+						</div>
+						<span class="period">{item.period}</span>
 					</li>
 				{/each}
 			</ul>
@@ -241,20 +213,17 @@
 			rotateX(calc(var(--ty, 0) * -4deg));
 		transition: transform 0.6s var(--ease-out);
 	}
-	.row-tag {
-		min-width: 5em;
-		text-align: right;
-	}
 	.body {
 		display: flex;
 		flex-direction: column;
+		justify-content: center;
 		padding: clamp(4px, 1vw, 16px) clamp(0px, 1vw, 12px) 4px 0;
 	}
 	.kicker {
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
-		gap: 10px;
+		gap: 10px 12px;
 	}
 	.no {
 		font-size: 13px;
@@ -266,53 +235,32 @@
 		background: var(--pale);
 		color: var(--navy-2);
 	}
+	.period {
+		font-size: 13px;
+		font-weight: 600;
+		letter-spacing: 0.04em;
+		color: var(--muted);
+		white-space: nowrap;
+	}
 	h3 {
-		margin-top: 12px;
+		margin-top: 14px;
 		font-family: var(--font-sans);
 		word-break: auto-phrase;
 		overflow-wrap: anywhere;
-		font-size: clamp(21px, 2.1vw, 30px);
+		font-size: clamp(22px, 2.3vw, 32px);
 		font-weight: 800;
 		line-height: 1.45;
 		color: var(--ink);
 	}
-	h3 a::after {
-		content: '';
-		position: absolute;
-		inset: 0;
-		z-index: 1;
-		border-radius: var(--r-lg);
-	}
 	.summary {
-		margin-top: 10px;
-	}
-	.facts {
-		display: grid;
-		gap: 0;
-		margin-top: 16px;
-		border-top: 1px solid var(--line);
-	}
-	.facts div {
-		display: grid;
-		grid-template-columns: 5.5em minmax(0, 1fr);
-		gap: 12px;
-		padding: 9px 0;
-		border-bottom: 1px solid var(--line);
-		font-size: 14px;
-		line-height: 1.7;
-	}
-	.facts dt {
-		font-weight: 700;
-		color: var(--muted);
-	}
-	.facts dd {
-		color: var(--ink);
-		font-weight: 600;
+		margin-top: 12px;
 	}
 	.results {
 		display: grid;
-		gap: 6px;
-		margin-top: 14px;
+		gap: 8px;
+		margin-top: 18px;
+		padding-top: 18px;
+		border-top: 1px solid var(--line);
 	}
 	.results li {
 		position: relative;
@@ -331,50 +279,16 @@
 		border-radius: 2px;
 		background: var(--blue);
 	}
-	.foot {
-		display: flex;
-		align-items: flex-end;
-		justify-content: space-between;
-		gap: 16px;
-		margin-top: auto;
-		padding-top: 18px;
-	}
 	.tech {
 		display: flex;
 		flex-wrap: wrap;
 		gap: 6px;
+		margin-top: 22px;
 	}
 	.chip.more {
 		background: var(--pale);
 		border-color: transparent;
 		color: var(--muted);
-	}
-	.read {
-		display: inline-flex;
-		align-items: center;
-		gap: 10px;
-		flex: none;
-		min-height: 44px;
-		padding: 0 18px;
-		border-radius: 999px;
-		background: var(--ink);
-		color: #fff;
-		font-size: 14px;
-		font-weight: 700;
-		transition: background-color 0.4s var(--ease-out);
-	}
-	.read .arr,
-	.row-go .arr {
-		width: 16px;
-		height: 16px;
-		transition: transform 0.4s var(--ease-out);
-	}
-	.case:hover .read,
-	.case:focus-within .read {
-		background: var(--blue);
-	}
-	.case:hover .read .arr {
-		transform: translateX(5px);
 	}
 
 	/* Desktop: each card sticks and the next one slides over it. */
@@ -407,34 +321,12 @@
 		border-top: 1px solid var(--line);
 	}
 	.row {
-		position: relative;
 		display: grid;
-		grid-template-columns: auto minmax(0, 1fr) auto auto;
+		grid-template-columns: auto minmax(0, 1fr) auto;
 		align-items: center;
 		gap: clamp(14px, 2.4vw, 32px);
-		padding: 22px clamp(4px, 1.2vw, 20px);
+		padding: 20px clamp(4px, 1.2vw, 20px);
 		border-bottom: 1px solid var(--line);
-		overflow: hidden;
-		isolation: isolate;
-		transition: color 0.45s var(--ease-out);
-	}
-	.row::before {
-		content: '';
-		position: absolute;
-		inset: 0;
-		z-index: -1;
-		background: var(--ink);
-		transform: scaleY(0);
-		transform-origin: 50% 100%;
-		transition: transform 0.55s var(--ease-out);
-	}
-	.row:hover::before,
-	.row:focus-visible::before {
-		transform: none;
-	}
-	.row:hover,
-	.row:focus-visible {
-		color: #fff;
 	}
 	.row-thumb {
 		width: 104px;
@@ -442,47 +334,21 @@
 		border-radius: 12px;
 		object-fit: cover;
 		background: var(--pale);
-		transition: scale 0.6s var(--ease-out);
-	}
-	.row:hover .row-thumb,
-	.row:focus-visible .row-thumb {
-		scale: 1.06;
 	}
 	.row-main {
 		display: grid;
 		gap: 2px;
 	}
 	.row-title {
-		font-family: var(--font-sans);
 		font-size: clamp(17px, 1.7vw, 22px);
 		font-weight: 800;
 		line-height: 1.5;
 		color: var(--ink);
-		transition: color 0.45s var(--ease-out);
-	}
-	.row:hover .row-title,
-	.row:focus-visible .row-title {
-		color: #fff;
 	}
 	.row-sub {
 		font-size: 14px;
-		line-height: 1.6;
+		line-height: 1.7;
 		color: var(--muted);
-	}
-	.row:hover .row-sub,
-	.row:focus-visible .row-sub {
-		color: rgba(255, 255, 255, 0.7);
-	}
-	.row-go {
-		display: grid;
-		place-items: center;
-		width: 44px;
-		height: 44px;
-		border: 1px solid var(--line);
-		border-radius: 50%;
-	}
-	.row:hover .row-go .arr {
-		transform: translateX(3px);
 	}
 	.note {
 		margin-top: 16px;
@@ -490,12 +356,6 @@
 		color: var(--muted);
 	}
 
-	@media (max-width: 380px) {
-		.facts div {
-			grid-template-columns: minmax(0, 1fr);
-			gap: 0;
-		}
-	}
 	@media (max-width: 900px) {
 		.top {
 			grid-template-columns: minmax(0, 1fr);
@@ -513,22 +373,16 @@
 		.body {
 			padding: 0 4px 6px;
 		}
-		.foot {
-			flex-direction: column;
-			align-items: stretch;
-		}
-		.read {
-			justify-content: center;
-		}
 		.row {
-			grid-template-columns: auto minmax(0, 1fr) auto;
+			grid-template-columns: auto minmax(0, 1fr);
 		}
 		.row-thumb {
 			width: 72px;
 			height: 54px;
 		}
-		.row-tag {
-			display: none;
+		.row .period {
+			grid-column: 2;
+			margin-top: -8px;
 		}
 	}
 </style>

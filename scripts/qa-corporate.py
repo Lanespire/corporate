@@ -56,17 +56,14 @@ def beyond(page):
     return page.evaluate(BEYOND)
 
 
-def flat(blocks):
-    return [unit for block in blocks for unit in ([block['text']] if block['t'] == 'p' else block['items'])]
-
-
+# Personal detail from the manuscript (owner, 2026-11-30) must not reach the page, its scripts or the static files.
+PERSONAL = ['参画', '個人事業主', '請負', '副業', 'チームリーダー', '採用面談', 'フルリモート', '習得', '時間ほど', '本人は', '私は', '開発1名', '全体4名', '全体6名', '全体8名']
 sitemap = (root / 'static/sitemap.xml').read_text(encoding='utf-8')
 llms = (root / 'static/llms.txt').read_text(encoding='utf-8')
-for case in cases:
-    link = f"https://lanespire.com/cases/{case['slug']}"
-    check(f"sitemap lists {case['slug']}", f'<loc>{link}</loc>' in sitemap)
-    check(f"llms.txt lists {case['slug']} with the manuscript title and summary", f"- [{case['title']}]({link}): {case['summary']}\n" in llms)
-check('sitemap has the three tops and one URL per case', sitemap.count('<loc>') == 3 + len(cases))
+check('sitemap lists only the three tops', sitemap.count('<loc>') == 3 and '/cases/' not in sitemap)
+check('llms.txt has no case pages or personal detail', '/cases/' not in llms and not [w for w in PERSONAL if w in llms])
+site_data = (root / 'src/lib/corp/cases.json').read_text(encoding='utf-8')
+check('site data holds company-level facts only', sorted(cases[0]) == ['featured', 'industry', 'period', 'results', 'slug', 'summary', 'tech', 'title'] and not [w for w in PERSONAL + ['業務委託'] if w in site_data])
 
 with sync_playwright() as p:
     executable = os.environ.get('CHROMIUM_PATH')
@@ -99,17 +96,19 @@ with sync_playwright() as p:
 
     check('featured case cards', page.locator('.stack .case').count() == len(featured))
     check('case titles follow the manuscript', [t.strip() for t in page.locator('.stack .case h3').all_text_contents()] == [c['title'] for c in featured])
-    check('case links', [a.get_attribute('href') for a in page.locator('.stack .case h3 a').all()] == ['/cases/' + c['slug'] for c in featured])
+    check('cases do not link to detail pages', page.locator('#cases a').count() == 0)
     for i, case in enumerate(featured):
         card = page.locator('.stack .case').nth(i)
-        meta = {row['k']: row['v'] for row in case['meta']}
-        check(f'card {i + 1}: summary equals the manuscript', texts(card.locator('.summary')) == [case['summary']])
-        check(f'card {i + 1}: facts equal the manuscript', texts(card.locator('.facts dd')) == [meta[k] for k in ['期間', '体制', '担当範囲'] if k in meta])
+        check(f'card {i + 1}: summary equals the manuscript', texts(card.locator('.summary')) == ([case['summary']] if case['summary'] else []))
+        check(f'card {i + 1}: period and industry', texts(card.locator('.period')) == [case['period']] and texts(card.locator('.tag')) == ([case['industry']] if case['industry'] else []))
         check(f'card {i + 1}: result lines equal the manuscript', texts(card.locator('.results li')) == case['results'])
+        check(f'card {i + 1}: no team, role or engagement rows', card.locator('dl, dt, dd').count() == 0)
     check('other cases listed', page.locator('.others .row').count() == len(cases) - len(featured))
     check('other case titles equal the manuscript', texts(page.locator('.others .row-title')) == [c['title'] for c in cases if not c['featured']])
-    labels = [t.strip() for t in page.locator('#cases .tag:not(.plain)').all_text_contents()]
-    check('engagement labels only where confirmed', sorted(labels) == sorted(c['label'] for c in cases if c['label']))
+    check('other cases show period and summary', texts(page.locator('.others .period')) == [c['period'] for c in cases if not c['featured']] and texts(page.locator('.others .row-sub')) == [c['summary'] for c in cases if not c['featured'] and c['summary']])
+    found = [w for w in PERSONAL if w in page.locator('main').text_content()]
+    check(f'no personal detail on the page: {found}', not found)
+    check('no engagement labels on cases', '業務委託' not in page.locator('.stack').text_content() and '業務委託' not in page.locator('.others').text_content())
     check('six own services', page.locator('.products .track').first.locator('a').count() == 6)
     check('own services link out', page.locator('.products .track').first.locator('a').first.get_attribute('href') == 'https://night-table.com/')
     check('legacy anchors retained', all(page.locator(s).count() == 1 for s in ['#works', '#products', '#approach', '#services', '#company', '#faq', '#contact']))
@@ -144,7 +143,7 @@ with sync_playwright() as p:
     check('case cards stack on desktop', page.locator('.stack').evaluate('(e) => e.classList.contains("stacked")'))
     check('case artwork loads', page.locator('.stack .case img').first.evaluate('(i) => i.complete && i.naturalWidth > 0'))
     check('technology is listed once per card, not on the picture', page.locator('.stack .art li, .stack .art .num').count() == 0)
-    check('case order: recent work first', [a.get_attribute('href') for a in page.locator('.stack .case h3 a, .others .row').all()] == ['/cases/real-estate-ai', '/cases/ai-training', '/cases/media-ops', '/cases/sales-crm', '/cases/daily-report', '/cases/sso'])
+    check('case order: recent work first', texts(page.locator('.stack .case h3, .others .row-title')) == [c['title'] for c in cases] and [c['slug'] for c in cases] == ['real-estate-ai', 'ai-training', 'media-ops', 'sales-crm', 'daily-report', 'sso'])
     check('card numbers follow the order', texts(page.locator('.stack .case .no')) == ['CASE 01', 'CASE 02', 'CASE 03', 'CASE 04'])
     page.locator('#process .lane').scroll_into_view_if_needed()
     page.wait_for_function('document.querySelector("#process .film").readyState >= 2', timeout=20000)
@@ -215,42 +214,14 @@ with sync_playwright() as p:
     page.screenshot(path=str(out / 'desktop-privacy.png'))
     page.keyboard.press('Escape')
 
-    first = cases[0]
-    page.goto(base + '/cases/' + first['slug'], wait_until='networkidle')
-    check('case page title', page.locator('h1').inner_text().replace('\n', '') == first['title'])
-    check('case page sections', page.locator('.story section h2').count() == len(first['sections']))
-    check('case page canonical', page.locator('link[rel=canonical]').get_attribute('href') == 'https://lanespire.com/cases/' + first['slug'])
-    check('case page has no placeholder words', not re.search('受託|不明', page.locator('main').inner_text()))
-    page.screenshot(path=str(out / 'desktop-case.png'))
-    partner = page.locator('.partner')
-    check('case page: partner note title', partner.locator('h2').inner_text().strip() == '制作会社・広告代理店・開発会社の方へ')
-    check('case page: partner note answers are verbatim', [t.strip() for t in partner.locator('dd').all_text_contents()] == ['窓口は貴社のままです。貴社のお客様へ直接連絡しません。', '案件ごとの見積りです。成果物単位で、時間売りや人月ではありません。', '1営業日以内に返信します。'])
-    partner.scroll_into_view_if_needed()
-    page.wait_for_timeout(900)
-    page.screenshot(path=str(out / 'desktop-case-consult.png'))
-    case_displays = ''.join(page.locator('.display').all_inner_texts())
-    case_missing = sorted({c for c in case_displays if ord(c) > 0x2000 and not c.isspace() and c not in charset})
-    check('case page heading glyphs covered: ' + ''.join(case_missing), not case_missing)
-    for index, case in enumerate(cases):
-        page.goto(base + '/cases/' + case['slug'], wait_until='networkidle')
-        slug = case['slug']
-        check(f'{slug}: title equals the manuscript', texts(page.locator('h1')) == [case['title']])
-        check(f'{slug}: the first sentence is not repeated above the text', page.locator('.top .lead').count() == 0)
-        check(f'{slug}: fact table equals the manuscript', list(zip(texts(page.locator('.facts dt')), texts(page.locator('.facts dd')))) == [(row['k'], row['v']) for row in case['meta']])
-        check(f'{slug}: technology list equals the manuscript', texts(page.locator('.facts .tech li')) == case['tech'])
-        check(f'{slug}: section headings equal the manuscript', texts(page.locator('.story section h2')) == [section['h'] for section in case['sections']])
-        for n, section in enumerate(case['sections']):
-            body = page.locator('.story section').nth(n)
-            check(f'{slug}: section {n + 1} text equals the manuscript', texts(body.locator('p, li')) == flat(section['blocks']))
-            kinds = body.locator(':scope > p, :scope > ul, :scope > ol').evaluate_all('(nodes) => nodes.map((node) => node.tagName.toLowerCase())')
-            check(f'{slug}: section {n + 1} keeps paragraphs and lists as written', kinds == [block['t'] for block in section['blocks']])
-        label = texts(page.locator('.top .kicker .tag'))
-        check(f'{slug}: engagement label', label == ([case['label']] if case['label'] else []))
-        check(f'{slug}: no placeholder words', not re.search('受託|不明|職務経歴書', page.locator('main').text_content()))
-        if slug in ('daily-report', 'media-ops'):
-            page.locator('.story').scroll_into_view_if_needed()
-            page.wait_for_timeout(900)
-            page.screenshot(path=str(out / f'desktop-case-{slug}-story.png'))
+    for slug in [c['slug'] for c in cases]:
+        response = page.goto(base + '/cases/' + slug)
+        check(f'no detail page for {slug}', response.status == 404)
+    scripts = ''
+    for name in sorted((root / 'build' / '_app' / 'immutable').rglob('*.js')):
+        scripts += name.read_text(encoding='utf-8', errors='ignore')
+    leaked = [w for w in PERSONAL if w in scripts]
+    check(f'no personal detail in the page scripts: {leaked}', (root / 'build').is_dir() and scripts and not leaked)
     check('zero uncaught JavaScript errors', not errors)
     context.close()
 
@@ -280,19 +251,15 @@ with sync_playwright() as p:
         page.locator('.stack .case').nth(1).scroll_into_view_if_needed()
         page.wait_for_timeout(400)
         page.locator('.stack .case').nth(1).screenshot(path=str(out / f'mobile-{width}-card-2.png'))
-    for slug in [c['slug'] for c in cases]:
-        page.goto(base + '/cases/' + slug, wait_until='networkidle')
-        for width in [320, 360, 390]:
-            page.set_viewport_size({'width': width, 'height': 844})
-            page.wait_for_timeout(200)
-            outside = beyond(page)
-            check(f'{slug}: nothing reaches past the screen edge at {width}: {outside}', not outside)
+    for width in [320, 360, 390]:
+        page.set_viewport_size({'width': width, 'height': 844})
+        page.wait_for_timeout(200)
+        outside = beyond(page)
+        check(f'mobile {width}: nothing reaches past the screen edge: {outside}', not outside)
     page.set_viewport_size({'width': 390, 'height': 844})
-    page.goto(base + '/cases/daily-report', wait_until='networkidle')
-    check('mobile: case page has no overflow', page.evaluate('document.documentElement.scrollWidth <= innerWidth + 1'))
-    page.locator('.story').scroll_into_view_if_needed()
+    page.locator('.others').scroll_into_view_if_needed()
     page.wait_for_timeout(900)
-    page.screenshot(path=str(out / 'mobile-case-daily-report.png'))
+    page.screenshot(path=str(out / 'mobile-others.png'))
     check('mobile: zero uncaught JavaScript errors', not mobile_errors)
     mobile.close()
 

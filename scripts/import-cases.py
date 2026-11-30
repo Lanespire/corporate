@@ -1,8 +1,11 @@
-"""Convert the reviewed case manuscript (Markdown) into src/lib/corp/cases.json.
+"""Take the company-level facts of each case from the reviewed manuscript into src/lib/corp/cases.json.
 
-Text is copied verbatim and the manuscript's own structure is kept: a line stays a paragraph,
-"- " lines stay a bullet list, "1. " lines stay a numbered list. Nothing is reworded or dropped
-except the "相談" section, whose single sentence is shown once per case page from content.ts.
+The manuscript is written as the representative's own work history. The corporate site shows only
+what describes the system and its outcome (owner, 2026-11-30: personal detail belongs in a personal
+portfolio, not on the company page): title, industry, period, technology, one sentence about the
+system and up to two result sentences, all copied verbatim. Team size, role, form of engagement,
+working hours and the "what I did" narrative are never written to the site data, so they cannot
+reach the page or its scripts.
 """
 import hashlib
 import json
@@ -15,12 +18,12 @@ raw = Path(sys.argv[1]).read_bytes()
 source = raw.decode('utf-8')
 # Display order on the site (Boss, 2026-11-28): recent work first. The first FEATURED are the large cards.
 SLUGS = [
-    ('AI対話', 'real-estate-ai', '業務委託'),
-    ('研修', 'ai-training', None),
-    ('媒体更新', 'media-ops', None),
-    ('顧客管理', 'sales-crm', '業務委託'),
-    ('日報', 'daily-report', None),
-    ('シングルサインオン', 'sso', '請負'),
+    ('AI対話', 'real-estate-ai'),
+    ('研修', 'ai-training'),
+    ('媒体更新', 'media-ops'),
+    ('顧客管理', 'sales-crm'),
+    ('日報', 'daily-report'),
+    ('シングルサインオン', 'sso'),
 ]
 FEATURED = 4
 EDITS = json.loads((root / 'scripts/case-site-edits.json').read_text(encoding='utf-8'))
@@ -36,6 +39,8 @@ def edited(kind, text):
 TABLE = '項目表'
 SKIPPED = {'相談'}
 FORBIDDEN = ['受託', '不明', '職務経歴書', '契約の形', 'ボリューム']
+# A sentence with one of these is about the person's engagement, not about the system; it is not shown.
+PERSONAL = ['参画', '個人事業主', '業務委託', '請負', '副業', 'チームリーダー', '採用', 'フルリモート', '習得', '私', '稼働', '時間ほど', '名、', '名です', '名で']
 BULLET = re.compile(r'^- +(.+)$')
 NUMBER = re.compile(r'^\d+\. +(.+)$')
 ROW = re.compile(r'^\| *([^|]+?) *\| *([^|]+?) *\|$')
@@ -93,7 +98,6 @@ for block in re.split(r'^## ', source, flags=re.M)[1:]:
         {
             'slug': match[1],
             'title': title,
-            'label': match[2],
             'featured': False,
             'meta': meta,
             'tech': tech,
@@ -149,13 +153,41 @@ for case in cases:
         if sentence not in body:
             raise SystemExit(f'Card sentence is not in the manuscript: {sentence}')
 
-cases.sort(key=lambda case: order.index(case['slug']))
-for position, case in enumerate(cases):
-    case['featured'] = position < FEATURED
+def company_level(sentence):
+    return not any(word in sentence for word in PERSONAL)
 
-text = json.dumps(cases, ensure_ascii=False, indent='\t') + '\n'
+
+cases.sort(key=lambda case: order.index(case['slug']))
+site, withheld = [], []
+for position, case in enumerate(cases):
+    meta = {row['k']: row['v'] for row in case['meta']}
+    first = sentences(case['sections'][0]['blocks'])
+    outcome = sentences(case['sections'][-1]['blocks'])
+    summary = first[0] if first and company_level(first[0]) else None
+    results = [sentence for sentence in outcome if company_level(sentence)][:2]
+    if summary is None:
+        withheld.append(f"{case['slug']}: no opening sentence shown")
+    site.append(
+        {
+            'slug': case['slug'],
+            'title': case['title'],
+            'featured': position < FEATURED,
+            'industry': meta.get('業種'),
+            'period': meta['期間'],
+            'tech': case['tech'],
+            'summary': summary,
+            'results': results,
+        }
+    )
+
+text = json.dumps(site, ensure_ascii=False, indent='\t') + '\n'
+for word in PERSONAL + FORBIDDEN:
+    if word in text:
+        raise SystemExit(f'The site data would contain "{word}". Nothing was written.')
 (root / 'src/lib/corp/cases.json').write_text(text, encoding='utf-8')
-print(f'{len(cases)} cases, {len(written)} text units, all equal to the manuscript (apart from the agreed site-side edits below).')
+print(f'{len(site)} cases read ({len(written)} text units parsed and checked against the manuscript).')
+print('written to the site per case: title, industry, period, technology, one opening sentence, up to two result sentences.')
+print('not written: team size, role, form of engagement, working hours, the narrative sections.', withheld)
 print('manuscript sha256:', hashlib.sha256(raw).hexdigest()[:16])
 print('order on the site:', ' > '.join(order), f'(the manuscript has: {" > ".join(manuscript_order)})')
 print(f'site-side edits applied: {len(applied)}', applied or '(none left: empty scripts/case-site-edits.json)')

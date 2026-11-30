@@ -44,21 +44,19 @@ export const hero = {
 	]
 };
 
-export type CaseBlock = { t: 'p'; text: string } | { t: 'ul' | 'ol'; items: string[] };
-export type CaseSection = { h: string; blocks: CaseBlock[] };
+// Only company-level facts are imported; see scripts/import-cases.py.
 export type CaseItem = {
 	slug: string;
 	title: string;
-	label: string | null;
 	featured: boolean;
-	meta: { k: string; v: string }[];
+	industry: string | null;
+	period: string;
 	tech: string[];
-	summary: string;
+	summary: string | null;
 	results: string[];
-	sections: CaseSection[];
 };
 
-export const cases = caseData as unknown as CaseItem[];
+export const cases: CaseItem[] = caseData;
 
 export const casesSection = {
 	eyebrow: 'CASES',
@@ -68,20 +66,9 @@ export const casesSection = {
 		'業務課題に応じたシステムの開発実績をご紹介します。'
 	],
 	note: '企業名は非公開で掲載しています。',
-	more: 'ほかの事例',
-	read: '事例を読む',
-	consult: '案件の概要をメールでお知らせください。'
+	more: 'ほかの事例'
 };
 
-// Shown only on case pages, which are opened from sales emails. Answers are copied verbatim from the deck outline.
-export const partnerNote = {
-	title: '制作会社・広告代理店・開発会社の方へ',
-	rows: [
-		{ k: '窓口', v: '窓口は貴社のままです。貴社のお客様へ直接連絡しません。' },
-		{ k: '見積りの単位', v: '案件ごとの見積りです。成果物単位で、時間売りや人月ではありません。' },
-		{ k: '返信', v: '1営業日以内に返信します。' }
-	]
-};
 
 type Asset = { card: ImageSize; detail: ImageSize };
 type ImageSize = { src: string; width: number; height: number };

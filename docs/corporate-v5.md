@@ -4,10 +4,10 @@ The root page is a prerendered Svelte page again. It replaces the single-documen
 
 ## Layout of the code
 
-- `src/routes/(corp)/`: the corporate site (`/` and `/cases/<slug>`). Its layout loads only `src/lib/corp/styles.css`.
+- `src/routes/(corp)/`: the corporate site (`/`). There are no per-case pages: the owner asked (2026-11-30) that personal work-history detail stay off the company site, so cases are compact cards on the top page. Its layout loads only `src/lib/corp/styles.css`.
 - `src/routes/(lp)/`: the two LPs with their previous shared layout. URLs are unchanged (`/mvp`, `/launch-lp`).
 - `src/lib/corp/content.ts`: every sentence on the page. Text comes from the previous site or the reviewed manuscripts; do not add facts.
-- `src/lib/corp/cases.json`: generated from the case manuscript by `python3 scripts/import-cases.py <cases.md>`. The display order and which cases are large cards are set by `SLUGS` and `FEATURED` in that script; wording agreed ahead of the manuscript lives in `scripts/case-site-edits.json` and is reported on every run. Text is copied verbatim and the manuscript's structure is kept (a line is a paragraph, `- ` lines a bullet list, `1. ` lines a numbered list). The script stops if the manuscript contains a word that must not be published, and checks that every text unit it wrote equals the manuscript. `scripts/qa-corporate.py` then checks that the six case pages and the top-page cards show exactly that text.
+- `src/lib/corp/cases.json`: generated from the case manuscript by `python3 scripts/import-cases.py <cases.md>`. Only company-level facts are written (title, industry, period, technology, one opening sentence, up to two result sentences, all verbatim). Team size, role, form of engagement, working hours and the narrative sections are never written, so they cannot reach the page or its scripts; the script stops if a guarded word would be written. Display order and the number of large cards are `SLUGS` and `FEATURED` in that script.
 - `src/lib/corp/motion.ts`: the scroll helpers (`reveal`, `parallax`, `onFrame`). No animation library is loaded on the page.
 - `static/corporate/hero/`, `sections/`, `cases/`, `process/`: the generated glass artwork, the 8 second hero loop and the Remotion process loop. Sources and notes live in `Shared/corporate/lp-renewal/assets/`.
 - `static/fonts/`: Inter (latin) and a Noto Sans JP 800 subset that only contains heading glyphs. After changing a heading, add it to `src/lib/corp/display-chars.txt` and run `python3 scripts/fetch-corp-fonts.py`. Both fonts are SIL OFL 1.1.
