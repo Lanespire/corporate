@@ -136,7 +136,9 @@
 							decoding="async"
 						/>
 						<div class="row-main">
-							{#if item.industry}<p class="row-kicker"><span class="tag plain">{item.industry}</span></p>{/if}
+							{#if item.industry}<p class="row-kicker">
+									<span class="tag plain">{item.industry}</span>
+								</p>{/if}
 							<p class="row-title">{item.title}</p>
 							{#if item.summary}<p class="row-sub">{item.summary}</p>{/if}
 							<ul class="tech row-tech">
@@ -298,7 +300,7 @@
 		color: var(--muted);
 		font-family: var(--font-sans);
 	}
-	.others ul {
+	.others > ul {
 		margin-top: 14px;
 		border-top: 1px solid var(--line);
 	}
@@ -326,13 +328,14 @@
 		margin-bottom: 4px;
 	}
 	.row-tech {
+		gap: 5px;
 		margin-top: 10px;
 		padding-top: 0;
 		border-top: 0;
 	}
 	.row-tech .chip {
 		min-height: 26px;
-		padding: 1px 10px;
+		padding: 1px 9px;
 		font-size: 12px;
 		white-space: normal;
 	}
