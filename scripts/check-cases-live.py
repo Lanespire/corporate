@@ -40,7 +40,7 @@ visible = re.sub(r'<(script|style|svg|noscript)\b[\s\S]*?</\1>', '', markup)
 lines = {line.strip() for line in html.unescape(re.sub(r'<[^>]+>', '\n', visible)).split('\n')}
 manuscript = re.sub(r'\s+', '', source)
 for case in cases:
-    shown = [case['title'], case['period'], *([case['summary']] if case['summary'] else []), *(case['results'] if case['featured'] else []), *([case['industry']] if case['industry'] and case['featured'] else [])]
+    shown = [case['title'], *([case['summary']] if case['summary'] else []), *(case['results'] if case['featured'] else []), *([case['industry']] if case['industry'] and case['featured'] else [])]
     missing = [unit for unit in shown if unit not in lines]
     invented = [unit for unit in shown if re.sub(r'\s+', '', unit) not in manuscript]
     failures += len(missing) + len(invented)
@@ -54,5 +54,9 @@ for case in cases:
     code = status('/cases/' + case['slug'])
     failures += code != 404
     print(f"/cases/{case['slug']}: {code}")
+section = re.search(r'id="cases"[\s\S]*?(?=<section\b)', visible)
+years = re.findall(r'(?:19|20)\d\d年', html.unescape(re.sub(r'<[^>]+>', ' ', section.group(0))) if section else '?')
+failures += len(years) + (section is None)
+print('engagement periods in the cases section:', years or 'none')
 print('RESULT:', 'only company-level case facts are served' if not failures else f'{failures} problems')
 sys.exit(1 if failures else 0)

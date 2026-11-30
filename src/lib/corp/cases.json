@@ -4,7 +4,6 @@
 		"title": "不動産会社向け AI対話システム",
 		"featured": true,
 		"industry": "不動産",
-		"period": "2025年8月〜12月",
 		"tech": [
 			"TypeScript",
 			"Next.js",
@@ -30,7 +29,6 @@
 		"title": "toB向け AIラーニング・社員研修プラットフォーム",
 		"featured": true,
 		"industry": "企業研修",
-		"period": "2026年1月〜6月",
 		"tech": [
 			"TypeScript",
 			"Next.js",
@@ -60,7 +58,6 @@
 		"title": "媒体更新システムの新規開発",
 		"featured": true,
 		"industry": null,
-		"period": "2022年7月〜2026年5月",
 		"tech": [
 			"TypeScript",
 			"MySQL",
@@ -89,7 +86,6 @@
 		"title": "営業向け顧客管理システム",
 		"featured": true,
 		"industry": null,
-		"period": "2023年10月〜2025年7月",
 		"tech": [
 			"TypeScript",
 			"Next.js",
@@ -117,7 +113,6 @@
 		"title": "施工会社向け日報・プロジェクト管理システムの新規開発",
 		"featured": false,
 		"industry": "施工",
-		"period": "2019年10月〜2020年3月",
 		"tech": [
 			"PHP",
 			"JavaScript",
@@ -141,7 +136,6 @@
 		"title": "資格対策サイトのシングルサインオン対応",
 		"featured": false,
 		"industry": null,
-		"period": "2020年2月〜4月",
 		"tech": [
 			"PHP",
 			"MySQL RDS",

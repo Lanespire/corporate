@@ -98,7 +98,6 @@
 							<p class="kicker">
 								<span class="no">CASE {String(i + 1).padStart(2, '0')}</span>
 								{#if item.industry}<span class="tag plain">{item.industry}</span>{/if}
-								<span class="period">{item.period}</span>
 							</p>
 							<h3>{item.title}</h3>
 							{#if item.summary}<p class="summary">{item.summary}</p>{/if}
@@ -139,7 +138,6 @@
 							<p class="row-title">{item.title}</p>
 							{#if item.summary}<p class="row-sub">{item.summary}</p>{/if}
 						</div>
-						<span class="period">{item.period}</span>
 					</li>
 				{/each}
 			</ul>
@@ -235,13 +233,6 @@
 		background: var(--pale);
 		color: var(--navy-2);
 	}
-	.period {
-		font-size: 13px;
-		font-weight: 600;
-		letter-spacing: 0.04em;
-		color: var(--muted);
-		white-space: nowrap;
-	}
 	h3 {
 		margin-top: 14px;
 		font-family: var(--font-sans);
@@ -322,7 +313,7 @@
 	}
 	.row {
 		display: grid;
-		grid-template-columns: auto minmax(0, 1fr) auto;
+		grid-template-columns: auto minmax(0, 1fr);
 		align-items: center;
 		gap: clamp(14px, 2.4vw, 32px);
 		padding: 20px clamp(4px, 1.2vw, 20px);
@@ -379,10 +370,6 @@
 		.row-thumb {
 			width: 72px;
 			height: 54px;
-		}
-		.row .period {
-			grid-column: 2;
-			margin-top: -8px;
 		}
 	}
 </style>

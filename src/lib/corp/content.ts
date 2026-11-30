@@ -50,7 +50,6 @@ export type CaseItem = {
 	title: string;
 	featured: boolean;
 	industry: string | null;
-	period: string;
 	tech: string[];
 	summary: string | null;
 	results: string[];

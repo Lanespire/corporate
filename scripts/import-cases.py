@@ -2,10 +2,10 @@
 
 The manuscript is written as the representative's own work history. The corporate site shows only
 what describes the system and its outcome (owner, 2026-11-30: personal detail belongs in a personal
-portfolio, not on the company page): title, industry, period, technology, one sentence about the
-system and up to two result sentences, all copied verbatim. Team size, role, form of engagement,
-working hours and the "what I did" narrative are never written to the site data, so they cannot
-reach the page or its scripts.
+portfolio, not on the company page): title, industry, technology, one sentence about the system
+and up to two result sentences, all copied verbatim. Team size, role, form of engagement, working
+hours, the period of the engagement and the "what I did" narrative are never written to the site
+data, so they cannot reach the page or its scripts.
 """
 import hashlib
 import json
@@ -173,7 +173,6 @@ for position, case in enumerate(cases):
             'title': case['title'],
             'featured': position < FEATURED,
             'industry': meta.get('業種'),
-            'period': meta['期間'],
             'tech': case['tech'],
             'summary': summary,
             'results': results,
@@ -184,10 +183,12 @@ text = json.dumps(site, ensure_ascii=False, indent='\t') + '\n'
 for word in PERSONAL + FORBIDDEN:
     if word in text:
         raise SystemExit(f'The site data would contain "{word}". Nothing was written.')
+if re.search(r'(19|20)\d\d年', text):
+    raise SystemExit('The site data would contain a year (the period of an engagement). Nothing was written.')
 (root / 'src/lib/corp/cases.json').write_text(text, encoding='utf-8')
 print(f'{len(site)} cases read ({len(written)} text units parsed and checked against the manuscript).')
-print('written to the site per case: title, industry, period, technology, one opening sentence, up to two result sentences.')
-print('not written: team size, role, form of engagement, working hours, the narrative sections.', withheld)
+print('written to the site per case: title, industry, technology, one opening sentence, up to two result sentences.')
+print('not written: team size, role, form of engagement, working hours, period, the narrative sections.', withheld)
 print('manuscript sha256:', hashlib.sha256(raw).hexdigest()[:16])
 print('order on the site:', ' > '.join(order), f'(the manuscript has: {" > ".join(manuscript_order)})')
 print(f'site-side edits applied: {len(applied)}', applied or '(none left: empty scripts/case-site-edits.json)')
