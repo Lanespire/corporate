@@ -7,6 +7,36 @@
 		<priority>1.0</priority>
 	</url>
 	<url>
+		<loc>https://lanespire.com/cases/real-estate-ai</loc>
+		<changefreq>monthly</changefreq>
+		<priority>0.7</priority>
+	</url>
+	<url>
+		<loc>https://lanespire.com/cases/ai-training</loc>
+		<changefreq>monthly</changefreq>
+		<priority>0.7</priority>
+	</url>
+	<url>
+		<loc>https://lanespire.com/cases/media-ops</loc>
+		<changefreq>monthly</changefreq>
+		<priority>0.7</priority>
+	</url>
+	<url>
+		<loc>https://lanespire.com/cases/sales-crm</loc>
+		<changefreq>monthly</changefreq>
+		<priority>0.7</priority>
+	</url>
+	<url>
+		<loc>https://lanespire.com/cases/daily-report</loc>
+		<changefreq>monthly</changefreq>
+		<priority>0.7</priority>
+	</url>
+	<url>
+		<loc>https://lanespire.com/cases/sso</loc>
+		<changefreq>monthly</changefreq>
+		<priority>0.7</priority>
+	</url>
+	<url>
 		<loc>https://mvp.lanespire.com/</loc>
 		<lastmod>2026-11-28</lastmod>
 		<changefreq>weekly</changefreq>

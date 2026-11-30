@@ -60,6 +60,14 @@ def flat(blocks):
     return [unit for block in blocks for unit in ([block['text']] if block['t'] == 'p' else block['items'])]
 
 
+sitemap = (root / 'static/sitemap.xml').read_text(encoding='utf-8')
+llms = (root / 'static/llms.txt').read_text(encoding='utf-8')
+for case in cases:
+    link = f"https://lanespire.com/cases/{case['slug']}"
+    check(f"sitemap lists {case['slug']}", f'<loc>{link}</loc>' in sitemap)
+    check(f"llms.txt lists {case['slug']} with the manuscript title and summary", f"- [{case['title']}]({link}): {case['summary']}\n" in llms)
+check('sitemap has the three tops and one URL per case', sitemap.count('<loc>') == 3 + len(cases))
+
 with sync_playwright() as p:
     executable = os.environ.get('CHROMIUM_PATH')
     browser = p.chromium.launch(headless=True, **({'executable_path': executable} if executable else {}))
