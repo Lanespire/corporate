@@ -115,7 +115,7 @@ with sync_playwright() as p:
     check('no engagement period on the cases', not re.search(r'(19|20)\d\d年', page.locator('#cases').text_content()))
     found = [w for w in PERSONAL if w in page.locator('main').text_content()]
     check(f'no personal detail on the page: {found}', not found)
-    check('cases lead is the reviewed sentence', texts(page.locator('#cases .lead span'))[:1] == ['AI活用と業務管理のシステムを、新規開発からリリースまで。'])
+    check('cases lead is the one reviewed sentence', texts(page.locator('#cases .lead span')) == ['AI活用と業務管理のシステムを、新規開発からリリースまで。'])
     check('no engagement labels on cases', not [w for w in ['業務委託', '受託', '請負'] if w in page.locator('#cases').text_content()])
     check('six own services', page.locator('.products .track').first.locator('a').count() == 6)
     check('own services link out', page.locator('.products .track').first.locator('a').first.get_attribute('href') == 'https://night-table.com/')

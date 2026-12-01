@@ -60,10 +60,7 @@ export const cases: CaseItem[] = caseData;
 export const casesSection = {
 	eyebrow: 'CASES',
 	lines: ['開発事例'],
-	lead: [
-		'AI活用と業務管理のシステムを、新規開発からリリースまで。',
-		'業務課題に応じたシステムの開発実績をご紹介します。'
-	],
+	lead: ['AI活用と業務管理のシステムを、新規開発からリリースまで。'],
 	note: '企業名は非公開で掲載しています。',
 	more: 'ほかの事例'
 };
