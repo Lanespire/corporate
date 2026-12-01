@@ -76,6 +76,17 @@
   status = 200
   force = true
 
+# ---------- Sales deck viewer (D-165) ----------
+# Per-recipient deck links: https://lanespire.com/d/<8-char token>
+# Everything under /d/* is proxied here: the page, slide images, PDF and view beacons (Worker ASSET_ORIGIN is empty),
+# so the deck still loads and is recorded when a recipient's network blocks workers.dev. Uses this site's Netlify credits.
+# The Worker returns 404 without a valid, unexpired token and sends X-Robots-Tag: noindex. Not in sitemap / llms.txt / menus.
+[[redirects]]
+  from = "/d/*"
+  to = "https://lanespire-deck.motoki-takahashi.workers.dev/d/:splat"
+  status = 200
+  force = true
+
 # ---------- Subdomain → internal route rewrite ----------
 # Host-based rewriting is handled by netlify/edge-functions/host-rewrite.js.
 # Netlify's `[[redirects]]` host condition was not honored for `/` rewrites
@@ -90,3 +101,9 @@
   for = "/showcase/"
   [headers.values]
     Cache-Control = "public, max-age=0, must-revalidate"
+
+[[headers]]
+  for = "/d/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow, noarchive, nosnippet, noimageindex"
+    Referrer-Policy = "no-referrer"
