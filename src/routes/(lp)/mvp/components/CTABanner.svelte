@@ -2,8 +2,8 @@
 	import { SvelteURLSearchParams } from 'svelte/reactivity';
 
 	const checks = [
-		'平均返信スピード: 当日中',
-		'相談からキックオフまで: 中央値5営業日',
+		'オンライン相談はGoogle Meet対応',
+		'要件が固まっていなくても相談可',
 		'NDA締結も初回相談時に対応可'
 	];
 
