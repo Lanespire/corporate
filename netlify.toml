@@ -78,7 +78,8 @@
 
 # ---------- Sales deck viewer (D-165) ----------
 # Per-recipient deck links: https://lanespire.com/d/<8-char token>
-# Only the HTML is proxied here; slide images / PDF / beacons load from the Worker origin directly.
+# Everything under /d/* is proxied here: the page, slide images, PDF and view beacons (Worker ASSET_ORIGIN is empty),
+# so the deck still loads and is recorded when a recipient's network blocks workers.dev. Uses this site's Netlify credits.
 # The Worker returns 404 without a valid, unexpired token and sends X-Robots-Tag: noindex. Not in sitemap / llms.txt / menus.
 [[redirects]]
   from = "/d/*"
