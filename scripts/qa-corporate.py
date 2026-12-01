@@ -304,7 +304,8 @@ with sync_playwright() as p:
     # mvp LP: three figures without a source became plain wording (owner's choice, 2026-12-01, D-143).
     lp = browser.new_context(viewport={'width': 390, 'height': 844}, locale='ja-JP')
     mvp = lp.new_page()
-    mvp.goto(base + '/mvp', wait_until='networkidle')
+    mvp.goto(base + '/mvp.html', wait_until='networkidle')  # /mvp is a folder of static files in the build
+    check('mvp: the LP itself is loaded', mvp.title().startswith('Lanespire MVP') and mvp.locator('form[name="mvp-contact"]').count() == 1)
     mvp_text = mvp.evaluate('() => { const c = document.body.cloneNode(true); c.querySelectorAll("script, style, noscript").forEach((n) => n.remove()); return c.textContent; }')
     check('mvp: the three unsourced figures are gone', all(mvp_text.count(old) == 0 for old in ['平均返信スピード', '当日中', '相談からキックオフまで', '中央値5営業日', '開発速度2〜3倍']))
     check('mvp: the three replacements appear once each', all(mvp_text.count(new) == 1 for new in ['オンライン相談はGoogle Meet対応', '要件が固まっていなくても相談可', 'AI活用で検証に予算を集中']))
