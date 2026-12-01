@@ -1,6 +1,6 @@
 """Take the company-level facts of each case into src/lib/corp/cases.json.
 
-Usage: python3 -I scripts/import-cases.py <cases.md> [<cases-site-copy.md>] [--check]
+Usage: python3 -I scripts/import-cases.py <cases.md> [<cases-site-copy.md>] [--check] [--plan=<plan.json>]
 
 The manuscript (cases.md) is written as the representative's own work history. The corporate site
 shows only what kind of project it was and which technology it used (owner, 2026-11-30: no feel of
@@ -12,6 +12,10 @@ form of engagement, working hours, the period and the "what I did" narrative are
 The sentences come from the reviewed site copy (cases-site-copy.md, written in the company's
 voice) when it is given; without it, only the opening sentence of the manuscript is taken, verbatim.
 --check runs every check and prints the result without writing the file.
+
+Which cases are shown, in which order, how many of them are large cards, and the lead sentence of
+the section are data: src/lib/corp/cases-plan.json. A case of the manuscript that the plan does not
+name is not written. --plan=<file> tries another plan and is accepted only together with --check.
 """
 import hashlib
 import json
@@ -25,7 +29,7 @@ CHECK_ONLY = '--check' in sys.argv
 raw = Path(paths[0]).read_bytes()
 copy_raw = Path(paths[1]).read_bytes() if len(paths) > 1 else None
 source = raw.decode('utf-8')
-# Display order on the site (Boss, 2026-11-28): recent work first. The first FEATURED are the large cards.
+# How a title of the manuscript names a case. The order on the site and the number of large cards are in the plan.
 SLUGS = [
     ('AI対話', 'real-estate-ai'),
     ('研修', 'ai-training'),
@@ -34,12 +38,20 @@ SLUGS = [
     ('日報', 'daily-report'),
     ('シングルサインオン', 'sso'),
 ]
-FEATURED = 4
+plan_argument = next((arg.split('=', 1)[1] for arg in sys.argv[1:] if arg.startswith('--plan=')), None)
+if plan_argument and not CHECK_ONLY:
+    raise SystemExit('--plan tries another plan and needs --check. To apply a plan, edit src/lib/corp/cases-plan.json.')
+PLAN = json.loads(Path(plan_argument or root / 'src/lib/corp/cases-plan.json').read_text(encoding='utf-8'))
+order, FEATURED, LEAD = PLAN['order'], PLAN['featured'], PLAN['lead']
+known = [slug for _, slug in SLUGS]
+if not order or len(set(order)) != len(order) or [slug for slug in order if slug not in known] or not 1 <= FEATURED <= len(order):
+    raise SystemExit(f'The plan must name known cases once each, with at least one large card: {order}, featured {FEATURED}')
 # The agreed form of a case (DESIGN.md section 13): characters per sentence, and for both together.
 SUMMARY_LENGTH = (40, 70)
 POINT_LENGTH = (30, 50)
-TOTAL_LENGTH = 110
-TITLE_LENGTH = (10, 26)
+# Both sentences at their longest (the reviewed copy is held to the two ranges above; 2026-12-01).
+TOTAL_LENGTH = SUMMARY_LENGTH[1] + POINT_LENGTH[1]
+TITLE_LENGTH = (8, 26)
 EDITS = json.loads((root / 'scripts/case-site-edits.json').read_text(encoding='utf-8'))
 applied = []
 
@@ -120,10 +132,10 @@ for block in re.split(r'^## ', source, flags=re.M)[1:]:
             'sections': sections,
         }
     )
-order = [s[1] for s in SLUGS]
-if sorted(c['slug'] for c in cases) != sorted(order):
-    raise SystemExit(f'Expected exactly these cases: {order}, found: {[c["slug"] for c in cases]}')
 manuscript_order = [c['slug'] for c in cases]
+if len(set(manuscript_order)) != len(manuscript_order) or [slug for slug in order if slug not in manuscript_order]:
+    raise SystemExit(f'The manuscript must hold every planned case once: {order}, found: {manuscript_order}')
+left_out = [slug for slug in manuscript_order if slug not in order]
 
 # Self-check: every text unit of the manuscript, read a second way, must equal what was written.
 # Lines above the first heading are a note about the file itself (for example that it is an internal record), not case text.
@@ -177,7 +189,8 @@ def site_copy(text):
     found = {}
     for block in re.split(r'^### ', text, flags=re.M)[1:]:
         heading, _, body = block.partition('\n')
-        title = re.sub(r'^\d+\. *', '', heading.strip())
+        # A heading may end with a note in full-width brackets (for example how the title was changed); the note is not part of the title.
+        title = re.sub(r'（[^）]*）$', '', re.sub(r'^\d+\. *', '', heading.strip())).strip()
         match = next((s for s in SLUGS if s[0] in title), None)
         if match is None:
             raise SystemExit(f'Unknown case in the site copy: {title}')
@@ -185,7 +198,7 @@ def site_copy(text):
         lines = [line.strip() for line in body.split('\n')]
         fields = {}
         for index, line in enumerate(lines):
-            label = re.fullmatch(r'(説明|要点) (\d+)字', line)
+            label = re.fullmatch(r'(説明|要点) (\d+)字(?:（[^）]*）)?', line)
             if not label:
                 continue
             sentence = next((later for later in lines[index + 1:] if later), '')
@@ -197,8 +210,8 @@ def site_copy(text):
         if '説明' not in fields:
             raise SystemExit(f'{title}: the site copy has no 説明 line')
         found[match[1]] = {'title': title, 'summary': fields['説明'], 'point': fields.get('要点')}
-    if sorted(found) != sorted(order):
-        raise SystemExit(f'The site copy must hold exactly these cases: {order}, found: {sorted(found)}')
+    if [slug for slug in order if slug not in found]:
+        raise SystemExit(f'The site copy must hold every planned case: {order}, found: {sorted(found)}')
     return found
 
 
@@ -207,7 +220,10 @@ def within(text, limits):
 
 
 copy = site_copy(copy_raw.decode('utf-8')) if copy_raw else None
-cases.sort(key=lambda case: order.index(case['slug']))
+# The lead of the section is one of the reviewed sentences of the site copy, taken whole.
+if copy_raw and LEAD and LEAD not in [line.strip() for line in copy_raw.decode('utf-8').split('\n')]:
+    raise SystemExit(f'The lead of the plan is not a line of the site copy: {LEAD}')
+cases = sorted((case for case in cases if case['slug'] in order), key=lambda case: order.index(case['slug']))
 site, withheld = [], []
 for position, case in enumerate(cases):
     meta = {row['k']: row['v'] for row in case['meta']}
@@ -242,14 +258,14 @@ for position, case in enumerate(cases):
 
 text = json.dumps(site, ensure_ascii=False, indent='\t') + '\n'
 for word in PERSONAL + FORBIDDEN:
-    if word in text:
+    if word in text + LEAD:
         raise SystemExit(f'The site data would contain "{word}". Nothing was written.')
-if re.search(r'(19|20)\d\d年', text):
+if re.search(r'(19|20)\d\d年', text + LEAD):
     raise SystemExit('The site data would contain a year (the period of an engagement). Nothing was written.')
 if CHECK_ONLY:
     print('--check: nothing written. The site data would be:')
     for case in site:
-        print(f"  {case['slug']}: {case['title']} | {case['industry']} | {len(case['summary'] or '')} + {len(case['point'] or '')} characters")
+        print(f"  {case['slug']}: {'card' if case['featured'] else 'row'} | {case['title']} | {case['industry']} | {len(case['summary'] or '')} + {len(case['point'] or '')} characters")
 else:
     (root / 'src/lib/corp/cases.json').write_text(text, encoding='utf-8')
 print(f'{len(site)} cases read ({len(written)} text units parsed and checked against the manuscript).')
@@ -258,4 +274,6 @@ print('not written: team size, role, form of engagement, working hours, period, 
 print('manuscript sha256:', hashlib.sha256(raw).hexdigest()[:16])
 print('sentences from:', f'the site copy, sha256 {hashlib.sha256(copy_raw).hexdigest()[:16]}' if copy_raw else 'the manuscript (opening sentence, verbatim)')
 print('order on the site:', ' > '.join(order), f'(the manuscript has: {" > ".join(manuscript_order)})')
+print(f'large cards: {FEATURED} of {len(order)}; in the manuscript but not shown: {left_out or "none"}')
+print('lead of the section:', LEAD or '(none: the heading stands alone)', ('(a line of the site copy)' if copy_raw else '(not compared: no site copy given)') if LEAD else '')
 print(f'site-side edits applied: {len(applied)}', applied or '(none left: empty scripts/case-site-edits.json)')

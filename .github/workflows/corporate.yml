@@ -8,12 +8,16 @@ on:
         description: 'Optional public URLs, space separated (for example a deploy preview), to measure with Lighthouse too'
         required: false
         default: ''
+      case_plan:
+        description: 'Optional. Try another set of cases in this run only (nothing is committed or deployed): slugs in order, comma separated, then a colon and the number of large cards, then optionally :no-lead. Example: media-ops,sales-crm,daily-report,sso:2:no-lead'
+        required: false
+        default: ''
 
 permissions:
   contents: read
 
 concurrency:
-  group: corporate-${{ github.ref }}
+  group: corporate-${{ github.ref }}-${{ inputs.case_plan }}
   cancel-in-progress: true
 
 jobs:
@@ -28,6 +32,11 @@ jobs:
           cache: npm
       - name: Install existing dependencies
         run: npm i
+      - name: Try another set of cases in this run only (nothing is committed or deployed)
+        if: ${{ inputs.case_plan != '' }}
+        env:
+          CASE_PLAN: ${{ inputs.case_plan }}
+        run: python3 scripts/try-case-plan.py "$CASE_PLAN"
       - name: Type checks
         run: npm run check
       - name: Production build including existing service LPs

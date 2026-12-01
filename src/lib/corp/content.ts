@@ -1,5 +1,6 @@
 // Text is carried over from the previous site or the reviewed manuscripts; do not add facts here.
 import caseData from './cases.json';
+import casePlan from './cases-plan.json';
 import projects from '$lib/corporate/projects.json';
 import manifestSource from '$lib/corporate/generated/manifest.json?raw';
 
@@ -60,7 +61,7 @@ export const cases: CaseItem[] = caseData;
 export const casesSection = {
 	eyebrow: 'CASES',
 	lines: ['開発事例'],
-	lead: ['AI活用と業務管理のシステムを、新規開発からリリースまで。'],
+	lead: casePlan.lead ? [casePlan.lead] : [],
 	note: '企業名は非公開で掲載しています。',
 	more: 'ほかの事例'
 };

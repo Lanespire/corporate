@@ -122,37 +122,39 @@
 		</ol>
 
 		<div class="others">
-			<h3 class="others-title" data-reveal use:reveal>{casesSection.more}</h3>
-			<ul>
-				{#each others as item, i (item.slug)}
-					<li class="row" data-reveal use:reveal style="--d:{i * 90}ms">
-						<img
-							class="row-thumb"
-							src="/corporate/cases/{item.slug}-800.webp"
-							width="800"
-							height="600"
-							alt=""
-							loading="lazy"
-							decoding="async"
-						/>
-						<div class="row-main">
-							{#if item.industry}<p class="row-kicker">
-									<span class="tag plain">{item.industry}</span>
-								</p>{/if}
-							<p class="row-title">{item.title}</p>
-							{#if item.summary}<p class="row-sub">{item.summary}</p>{/if}
-							<ul class="tech row-tech">
-								{#each item.tech.slice(0, 3) as tech (tech)}
-									<li class="chip">{tech}</li>
-								{/each}
-								{#if item.tech.length > 3}
-									<li class="chip more">+{item.tech.length - 3}</li>
-								{/if}
-							</ul>
-						</div>
-					</li>
-				{/each}
-			</ul>
+			{#if others.length}
+				<h3 class="others-title" data-reveal use:reveal>{casesSection.more}</h3>
+				<ul>
+					{#each others as item, i (item.slug)}
+						<li class="row" data-reveal use:reveal style="--d:{i * 90}ms">
+							<img
+								class="row-thumb"
+								src="/corporate/cases/{item.slug}-800.webp"
+								width="800"
+								height="600"
+								alt=""
+								loading="lazy"
+								decoding="async"
+							/>
+							<div class="row-main">
+								{#if item.industry}<p class="row-kicker">
+										<span class="tag plain">{item.industry}</span>
+									</p>{/if}
+								<p class="row-title">{item.title}</p>
+								{#if item.summary}<p class="row-sub">{item.summary}</p>{/if}
+								<ul class="tech row-tech">
+									{#each item.tech.slice(0, 3) as tech (tech)}
+										<li class="chip">{tech}</li>
+									{/each}
+									{#if item.tech.length > 3}
+										<li class="chip more">+{item.tech.length - 3}</li>
+									{/if}
+								</ul>
+							</div>
+						</li>
+					{/each}
+				</ul>
+			{/if}
 			<p class="note" data-reveal use:reveal>{casesSection.note}</p>
 		</div>
 	</div>

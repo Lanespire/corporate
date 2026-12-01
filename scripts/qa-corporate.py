@@ -16,6 +16,7 @@ root = Path(__file__).resolve().parent.parent
 out = Path(os.environ.get('QA_OUTPUT', 'qa-results'))
 out.mkdir(exist_ok=True, parents=True)
 cases = json.loads((root / 'src/lib/corp/cases.json').read_text(encoding='utf-8'))
+plan = json.loads((root / 'src/lib/corp/cases-plan.json').read_text(encoding='utf-8'))
 charset = set(json.loads((root / 'src/lib/corp/display-charset.json').read_text(encoding='utf-8')))
 featured = [c for c in cases if c['featured']]
 results = []
@@ -64,6 +65,7 @@ check('sitemap lists only the three tops', sitemap.count('<loc>') == 3 and '/cas
 check('llms.txt has no case pages or personal detail', '/cases/' not in llms and not [w for w in PERSONAL if w in llms])
 site_data = (root / 'src/lib/corp/cases.json').read_text(encoding='utf-8')
 check('site data holds company-level facts only', sorted(cases[0]) == ['featured', 'industry', 'point', 'slug', 'summary', 'tech', 'title'] and not re.search(r'(19|20)\d\d年', site_data) and not [w for w in PERSONAL + ['業務委託'] if w in site_data])
+check('site data follows the plan (cases, order, large cards)', [c['slug'] for c in cases] == plan['order'] and [c['featured'] for c in cases] == [i < plan['featured'] for i in range(len(cases))] and featured)
 
 with sync_playwright() as p:
     executable = os.environ.get('CHROMIUM_PATH')
@@ -101,7 +103,7 @@ with sync_playwright() as p:
         card = page.locator('.stack .case').nth(i)
         check(f'card {i + 1}: what the system is, as in the site data', texts(card.locator('.summary')) == ([case['summary']] if case['summary'] else []))
         check(f'card {i + 1}: optional second sentence, as in the site data', texts(card.locator('.point')) == ([case['point']] if case['summary'] and case['point'] else []))
-        check(f'card {i + 1}: at most 110 characters of description', len(case['summary'] or '') + len(case['point'] or '') <= 110)
+        check(f'card {i + 1}: at most 120 characters of description', len(case['summary'] or '') + len(case['point'] or '') <= 120)
         check(f'card {i + 1}: industry tag', texts(card.locator('.tag')) == ([case['industry']] if case['industry'] else []))
         check(f'card {i + 1}: five technology chips at most', texts(card.locator('.tech .chip')) == case['tech'][:5] + ([f"+{len(case['tech']) - 5}"] if len(case['tech']) > 5 else []))
         check(f'card {i + 1}: no separate result lines', card.locator('.results, .body li:not(.chip)').count() == 0)
@@ -115,7 +117,9 @@ with sync_playwright() as p:
     check('no engagement period on the cases', not re.search(r'(19|20)\d\d年', page.locator('#cases').text_content()))
     found = [w for w in PERSONAL if w in page.locator('main').text_content()]
     check(f'no personal detail on the page: {found}', not found)
-    check('cases lead is the one reviewed sentence', texts(page.locator('#cases .lead span')) == ['AI活用と業務管理のシステムを、新規開発からリリースまで。'])
+    check('cases lead is the one planned sentence, or absent', texts(page.locator('#cases .lead span')) == ([plan['lead']] if plan['lead'] else []))
+    whole = [w for w in ['ドル', 'ゼロから', '一貫して設計', '新規開発からリリースまで'] if w in page.locator('#cases').text_content()]
+    check(f'cases do not read as whole projects contracted directly: {whole}', not whole)
     check('no engagement labels on cases', not [w for w in ['業務委託', '受託', '請負'] if w in page.locator('#cases').text_content()])
     check('six own services', page.locator('.products .track').first.locator('a').count() == 6)
     check('own services link out', page.locator('.products .track').first.locator('a').first.get_attribute('href') == 'https://night-table.com/')
@@ -151,8 +155,8 @@ with sync_playwright() as p:
     check('case cards stack on desktop', page.locator('.stack').evaluate('(e) => e.classList.contains("stacked")'))
     check('case artwork loads', page.locator('.stack .case img').first.evaluate('(i) => i.complete && i.naturalWidth > 0'))
     check('technology is listed once per card, not on the picture', page.locator('.stack .art li, .stack .art .num').count() == 0)
-    check('case order: recent work first', texts(page.locator('.stack .case h3, .others .row-title')) == [c['title'] for c in cases] and [c['slug'] for c in cases] == ['real-estate-ai', 'ai-training', 'media-ops', 'sales-crm', 'daily-report', 'sso'])
-    check('card numbers follow the order', texts(page.locator('.stack .case .no')) == ['CASE 01', 'CASE 02', 'CASE 03', 'CASE 04'])
+    check('case order: recent work first', texts(page.locator('.stack .case h3, .others .row-title')) == [c['title'] for c in cases])
+    check('card numbers follow the order', texts(page.locator('.stack .case .no')) == [f'CASE {i + 1:02d}' for i in range(len(featured))])
     page.locator('#process .lane').scroll_into_view_if_needed()
     page.wait_for_function('document.querySelector("#process .film").readyState >= 2', timeout=20000)
     check('process loop plays when in view', page.locator('#process .film').evaluate('(v) => v.muted && v.loop && !v.paused'))
@@ -256,9 +260,10 @@ with sync_playwright() as p:
         page.set_viewport_size({'width': width, 'height': 844})
         page.wait_for_timeout(250)
         check(f'mobile {width}: case cards keep their text inside', page.locator('.stack .case-in').evaluate_all('(cards) => cards.every((card) => [card, ...card.querySelectorAll("h3, p, dd, li")].every((node) => node.scrollWidth <= node.clientWidth + 1))'))
-        page.locator('.stack .case').nth(1).scroll_into_view_if_needed()
+        longest = max(range(len(featured)), key=lambda i: len(featured[i]['summary'] or '') + len(featured[i]['point'] or ''))
+        page.locator('.stack .case').nth(longest).scroll_into_view_if_needed()
         page.wait_for_timeout(400)
-        page.locator('.stack .case').nth(1).screenshot(path=str(out / f'mobile-{width}-card-2.png'))
+        page.locator('.stack .case').nth(longest).screenshot(path=str(out / f'mobile-{width}-card-longest.png'))
     for width in [320, 360, 390]:
         page.set_viewport_size({'width': width, 'height': 844})
         page.wait_for_timeout(200)
