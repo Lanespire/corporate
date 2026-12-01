@@ -1,0 +1,137 @@
+[
+	{
+		"slug": "real-estate-ai",
+		"title": "不動産会社向け AI対話システム",
+		"featured": true,
+		"industry": "不動産",
+		"tech": [
+			"TypeScript",
+			"Next.js",
+			"NestJS",
+			"DynamoDB",
+			"D-ID",
+			"AWS Fargate",
+			"Amplify",
+			"ECS",
+			"Cognito",
+			"Terraform",
+			"Serverless Framework",
+			"GitHub Actions"
+		],
+		"summary": "不動産会社が顧客向けに提供する、AIアバターで不動産の相談などを行えるチャットシステムです。",
+		"point": "CognitoとIP制限を用いた、セキュリティを考慮した認証基盤を備えます。"
+	},
+	{
+		"slug": "ai-training",
+		"title": "toB向け AIラーニング・社員研修プラットフォーム",
+		"featured": true,
+		"industry": "企業研修",
+		"tech": [
+			"TypeScript",
+			"Next.js",
+			"FastAPI",
+			"PostgreSQL",
+			"DynamoDB",
+			"AWS ECS Fargate",
+			"CodePipeline",
+			"CodeBuild",
+			"ECR",
+			"S3",
+			"RDS",
+			"SQS",
+			"MediaConvert",
+			"Auth0",
+			"Datadog",
+			"GitHub Actions"
+		],
+		"summary": "企業の社員研修を支えるAI駆動の研修管理SaaSで、講義動画の自動文字起こし・要約、AIテスト自動生成、3Dアバターロールプレイを備えます。",
+		"point": "AWSのマネージドサービスを使い分けた、拡張性の高いAI処理基盤で構成しています。"
+	},
+	{
+		"slug": "media-ops",
+		"title": "媒体更新システム",
+		"featured": true,
+		"industry": null,
+		"tech": [
+			"TypeScript",
+			"MySQL",
+			"AWS Fargate",
+			"Lambda",
+			"Athena",
+			"VPC Endpoint",
+			"Terraform",
+			"NestJS",
+			"Next.js",
+			"Prisma",
+			"tRPC",
+			"Auth0",
+			"Docker",
+			"GitHub Actions",
+			"Claude Code"
+		],
+		"summary": "AIを使ったコンテンツライティング支援、複数の外部媒体の一括管理・操作、複数媒体の分析を行う三つのシステムです。",
+		"point": "アーキテクチャの改善とコスト最適化により、AWSの運用コストを抑えた構成です。"
+	},
+	{
+		"slug": "sales-crm",
+		"title": "営業向け顧客管理システム",
+		"featured": true,
+		"industry": null,
+		"tech": [
+			"TypeScript",
+			"Next.js",
+			"NestJS",
+			"DDD",
+			"Drizzle",
+			"MySQL",
+			"Auth0",
+			"AWS Fargate",
+			"Amplify",
+			"Terraform",
+			"Docker",
+			"GitHub Actions",
+			"Datadog",
+			"OpenSearch"
+		],
+		"summary": "営業担当者が取引先や営業活動を記録できる顧客管理システムで、名刺機能も備えます。",
+		"point": "DatadogとOpenSearchによる監視・分析基盤を備え、障害の早期発見ができます。"
+	},
+	{
+		"slug": "daily-report",
+		"title": "施工会社向け日報・プロジェクト管理システム",
+		"featured": false,
+		"industry": "施工",
+		"tech": [
+			"PHP",
+			"JavaScript",
+			"MySQL",
+			"Laravel",
+			"PHPUnit",
+			"Vue",
+			"jQuery",
+			"Vagrant",
+			"Backlog",
+			"Windows Server 2016"
+		],
+		"summary": "施工会社向けの日報・プロジェクト管理システムで、社内のアカウントでログインできる認証機能を備えます。",
+		"point": null
+	},
+	{
+		"slug": "sso",
+		"title": "資格対策サイトのシングルサインオン対応",
+		"featured": false,
+		"industry": null,
+		"tech": [
+			"PHP",
+			"MySQL RDS",
+			"Laravel",
+			"SimpleSAMLphp",
+			"AWS IAM",
+			"EC2",
+			"RDS",
+			"AmazonLinux2"
+		],
+		"summary": "認証を担うサーバーと連携し、資格対策サイトと姉妹サイトでシングルサインオンができる構成です。",
+		"point": null
+	}
+]
