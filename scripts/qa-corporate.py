@@ -349,7 +349,7 @@ with sync_playwright() as p:
     guide.screenshot(path=str(out / 'guide-mobile.png'), full_page=True)
     screens = guide.evaluate('document.documentElement.scrollHeight / innerHeight')
     check(f'guide 390: at most 13 screens long ({screens:.1f})', screens <= 13)
-    split_names = guide.evaluate('() => { const out = []; const walk = document.createTreeWalker(document.querySelector("main"), NodeFilter.SHOW_TEXT); for (let n = walk.nextNode(); n; n = walk.nextNode()) for (const name of ["MVP検証 Lite", "Google Meet"]) for (let i = n.data.indexOf(name); i >= 0; i = n.data.indexOf(name, i + 1)) { const r = document.createRange(); r.setStart(n, i); r.setEnd(n, i + name.length); if (r.getClientRects().length > 1) out.push(n.data.slice(Math.max(0, i - 6), i + name.length)); } return out; }')
+    split_names = guide.evaluate('() => { const out = []; const walk = document.createTreeWalker(document.querySelector("main"), NodeFilter.SHOW_TEXT); for (let n = walk.nextNode(); n; n = walk.nextNode()) for (const name of ["MVP検証 Lite", "Google Meet", "最短7日"]) for (let i = n.data.indexOf(name); i >= 0; i = n.data.indexOf(name, i + 1)) { const r = document.createRange(); r.setStart(n, i); r.setEnd(n, i + name.length); if (r.getClientRects().length > 1) out.push(n.data.slice(Math.max(0, i - 6), i + name.length)); } return out; }')
     check(f'guide 390: product names stay on one line: {split_names}', not split_names)
     check('guide: zero uncaught JavaScript errors', not guide_errors)
     lp.close()
