@@ -331,7 +331,10 @@ with sync_playwright() as p:
     check('guide: sections follow the copy', texts(guide.locator('main h2')) == [s['heading'] for s in guide_copy['sections']] + ['よくある質問'])
     check('guide: conclusions follow the copy', texts(guide.locator('main .conclusion')) == [s['lead'] for s in guide_copy['sections']])
     check('guide: table rows follow the facts', [guide.locator(f'table.{name} tbody tr').count() for name in tables] == [len(guide_facts[name]) for name in tables])
-    check('guide: prices as on the service page', texts(guide.locator('table.plans .price')) == [p['price'] for p in guide_facts['plans']] and texts(guide.locator('table.addons .price')) == [a['price'] for a in guide_facts['addons']])
+    # Owner, 2026-12-02 (D-173): every price is before tax and the 7 days count from the kickoff. The mvp page marks only Lite until it follows.
+    tax = guide_facts['confirmed']['tax']
+    check('guide: prices as on the service page, each plan marked before tax', texts(guide.locator('table.plans .price')) == [p['price'] if tax in p['price'] else p['price'] + tax for p in guide_facts['plans']] and texts(guide.locator('table.addons .price')) == [a['price'] for a in guide_facts['addons']])
+    check('guide: the add-on price column is marked before tax', texts(guide.locator('table.addons thead th')) == ['足したいこと', '料金' + tax])
     graph = json.loads(guide.locator('script[type="application/ld+json"]').first.text_content())['@graph']
     marked = [(q['name'], q['acceptedAnswer']['text']) for n in graph if n['@type'] == 'FAQPage' for q in n['mainEntity']]
     check('guide: FAQ markup equals the visible FAQ', marked == list(zip(texts(guide.locator('#faq h3')), texts(guide.locator('#faq .qa p')))) == [(i['q'], i['a']) for i in guide_copy['faq']])
@@ -339,6 +342,9 @@ with sync_playwright() as p:
     guide_text = guide.locator('main').text_content()
     found = [w for w in PERSONAL + ['業務委託', '体制', '再委託', '直接契約', '同じチーム'] if w in guide_text]
     check(f'guide: no personal or team wording: {found}', not found)
+    check('guide: the 7 days start at the kickoff, not at the contract', texts(guide.locator('.flow .when'))[0] == guide_facts['confirmed']['start'] and '契約時' not in guide_text and '契約から' not in guide_text)
+    untaxed = [t for t in texts(guide.locator('main .answer, main .summary li, main .conclusion, main section p, #faq .qa p')) if '¥' in t and '税抜' not in t]
+    check(f'guide: every sentence with a price says before tax: {untaxed}', not untaxed)
     for width in [320, 360, 390]:
         guide.set_viewport_size({'width': width, 'height': 844})
         guide.wait_for_timeout(200)

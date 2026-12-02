@@ -9,6 +9,13 @@
 	const service = 'https://mvp.lanespire.com/';
 	const consult = `${service}#cta`;
 	const range = (value: string) => value.replace('2-4週間', '2〜4週間');
+	// Every price is before tax and the 7 days count from the kickoff (owner, 2026-12-02, D-173).
+	// The service page marks only Lite and still says 契約時 until it follows.
+	const tax = facts.confirmed.tax;
+	const plans = facts.plans.map((plan) => ({
+		...plan,
+		price: plan.price.includes(tax) ? plan.price : plan.price + tax
+	}));
 	const dateJa = (value: string) => {
 		const [y, m, d] = value.split('-').map(Number);
 		return `${y}年${m}月${d}日`;
@@ -139,7 +146,7 @@
 							>
 						</thead>
 						<tbody>
-							{#each facts.plans as plan, i (plan.name)}
+							{#each plans as plan, i (plan.name)}
 								<tr>
 									<th scope="row">{plan.name}</th>
 									<td class="price" data-label="料金"><span class="nw">{plan.price}</span></td>
@@ -176,7 +183,9 @@
 				{:else if section.id === 's4'}
 					<table class="addons">
 						<thead>
-							<tr><th scope="col">足したいこと</th><th scope="col">料金</th></tr>
+							<tr
+								><th scope="col">足したいこと</th><th scope="col">料金{tax}</th></tr
+							>
 						</thead>
 						<tbody>
 							{#each facts.addons as row (row.item)}

@@ -2,13 +2,18 @@
 	"source": "https://mvp.lanespire.com/ (2026-12-02)",
 	"published": "2026-12-05",
 	"updated": "2026-12-05",
+	"confirmed": {
+		"source": "本人の答え 2026-12-02（Boss 経由）",
+		"tax": "（税抜）",
+		"start": "キックオフ"
+	},
 	"plans": [
 		{ "name": "MVP検証 Lite", "price": "¥500,000〜（税抜）" },
 		{ "name": "Standard", "price": "¥800,000〜¥1,200,000" },
 		{ "name": "Growth", "price": "¥1,500,000〜" }
 	],
 	"milestones": [
-		{ "when": "契約時", "stage": "開発開始", "what": "見せたい体験を絞る" },
+		{ "when": "キックオフ", "stage": "開発開始", "what": "見せたい体験を絞る" },
 		{ "when": "最短7日", "stage": "初回デモ", "what": "触って方向性を判断" },
 		{ "when": "2-4週間", "stage": "公開版へ拡張", "what": "必要な分だけ追加実装" }
 	],
