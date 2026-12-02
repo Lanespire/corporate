@@ -16,6 +16,10 @@
 	const lead = (form) =>
 		window.gtag('event', 'generate_lead', { form_name: form, transport_type: 'beacon' });
 	window.addEventListener('lanespire:lead', (event) => lead(String(event.detail?.form || '')));
+	document.addEventListener('click', (event) => {
+		const link = event.target instanceof Element ? event.target.closest('a[data-cta]') : null;
+		if (link) window.gtag('event', 'cta_click', { cta_name: link.dataset.cta, transport_type: 'beacon' });
+	});
 	document.addEventListener('submit', (event) => {
 		const form = event.target;
 		if (form instanceof HTMLFormElement && form.dataset.leadOnSubmit && !event.defaultPrevented)

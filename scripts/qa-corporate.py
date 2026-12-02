@@ -61,7 +61,7 @@ def beyond(page):
 PERSONAL = ['参画', '個人事業主', '請負', '副業', 'チームリーダー', '採用面談', 'フルリモート', '習得', '時間ほど', '本人は', '私は', '開発1名', '全体4名', '全体6名', '全体8名']
 sitemap = (root / 'static/sitemap.xml').read_text(encoding='utf-8')
 llms = (root / 'static/llms.txt').read_text(encoding='utf-8')
-check('sitemap lists only the three tops', sitemap.count('<loc>') == 3 and '/cases/' not in sitemap)
+check('sitemap lists the three tops and the guide', sitemap.count('<loc>') == 4 and '<loc>https://lanespire.com/guides/mvp-development-cost</loc>' in sitemap and '/cases/' not in sitemap)
 check('llms.txt has no case pages or personal detail', '/cases/' not in llms and not [w for w in PERSONAL if w in llms])
 site_data = (root / 'src/lib/corp/cases.json').read_text(encoding='utf-8')
 check('site data holds company-level facts only', sorted(cases[0]) == ['featured', 'industry', 'point', 'slug', 'summary', 'tech', 'title'] and not re.search(r'(19|20)\d\d年', site_data) and not [w for w in PERSONAL + ['業務委託'] if w in site_data])
@@ -311,6 +311,52 @@ with sync_playwright() as p:
     check('mvp: the three replacements appear once each', all(mvp_text.count(new) == 1 for new in ['オンライン相談はGoogle Meet対応', '要件が固まっていなくても相談可', 'AI活用で検証に予算を集中']))
     check('mvp: the NDA line and the card body stay', mvp_text.count('NDA締結も初回相談時に対応可') == 1 and mvp_text.count('同じ予算を検証に必要な部分へ集中させます') == 1)
     check('mvp 390: no page overflow', mvp.evaluate('document.documentElement.scrollWidth <= innerWidth + 1'))
+
+    # Guide: prices and scope are quoted from the mvp page, so a change there must fail here until the guide follows.
+    guide_facts = json.loads((root / 'src/lib/corp/guides/mvp-cost-facts.json').read_text(encoding='utf-8'))
+    guide_copy = json.loads((root / 'src/lib/corp/guides/mvp-cost-copy.json').read_text(encoding='utf-8'))
+    tables = ['plans', 'days', 'included', 'addons']
+    flat = re.sub(r'\s+', '', mvp_text)
+    stale = [v for k in tables + ['milestones'] for row in guide_facts[k] for v in row.values() if re.sub(r'\s+', '', v) not in flat]
+    check(f'guide: every quoted fact is still on the mvp page: {stale}', not stale)
+    check('guide: llms.txt lists the guide', 'https://lanespire.com/guides/mvp-development-cost' in llms)
+    guide = lp.new_page()
+    guide_errors = []
+    guide.on('pageerror', lambda e: guide_errors.append(str(e)))
+    guide.goto(base + '/guides/mvp-development-cost', wait_until='networkidle')
+    check('guide: title and description come from the copy', guide.title() == guide_copy['title'] and guide.locator('meta[name="description"]').get_attribute('content') == guide_copy['description'])
+    check('guide: canonical and no noindex', guide.locator('link[rel="canonical"]').get_attribute('href') == 'https://lanespire.com/guides/mvp-development-cost' and guide.locator('meta[name="robots"]').count() == 0)
+    check('guide: one h1', texts(guide.locator('h1')) == ['MVP開発の費用と期間'])
+    check('guide: sections follow the copy', texts(guide.locator('main h2')) == [s['heading'] for s in guide_copy['sections']] + ['よくある質問'])
+    check('guide: conclusions follow the copy', texts(guide.locator('main .conclusion')) == [s['lead'] for s in guide_copy['sections']])
+    check('guide: table rows follow the facts', [guide.locator(f'table.{name} tbody tr').count() for name in tables] == [len(guide_facts[name]) for name in tables])
+    check('guide: prices as on the service page', texts(guide.locator('table.plans .price')) == [p['price'] for p in guide_facts['plans']] and texts(guide.locator('table.addons .price')) == [a['price'] for a in guide_facts['addons']])
+    graph = json.loads(guide.locator('script[type="application/ld+json"]').first.text_content())['@graph']
+    marked = [(q['name'], q['acceptedAnswer']['text']) for n in graph if n['@type'] == 'FAQPage' for q in n['mainEntity']]
+    check('guide: FAQ markup equals the visible FAQ', marked == list(zip(texts(guide.locator('#faq h3')), texts(guide.locator('#faq .qa p')))) == [(i['q'], i['a']) for i in guide_copy['faq']])
+    check('guide: both consult buttons lead to the mvp form', [a.get_attribute('href') for a in guide.locator('a[data-cta]').all()] == ['https://mvp.lanespire.com/#cta'] * 2)
+    guide_text = guide.locator('main').text_content()
+    found = [w for w in PERSONAL + ['業務委託', '体制', '再委託', '直接契約', '同じチーム'] if w in guide_text]
+    check(f'guide: no personal or team wording: {found}', not found)
+    for width in [320, 360, 390]:
+        guide.set_viewport_size({'width': width, 'height': 844})
+        guide.wait_for_timeout(200)
+        wide_nodes = guide.evaluate('() => [...document.querySelectorAll("main table, main .box, main figure, main h1, main h2, main h3, main p, main li, main td, main th")].filter((n) => { const r = n.getBoundingClientRect(); return r.right > innerWidth + 1 || r.left < -1 || n.scrollWidth > n.clientWidth + 1; }).map((n) => n.tagName + "." + n.className + ":" + n.textContent.trim().slice(0, 12)).slice(0, 5)')
+        check(f'guide {width}: nothing needs sideways scrolling: {wide_nodes}', not wide_nodes)
+    guide.set_viewport_size({'width': 390, 'height': 844})
+    check('guide 390: body text is at least 16px', guide.locator('main section p').evaluate_all('(ps) => ps.every((p) => parseFloat(getComputedStyle(p).fontSize) >= 16)'))
+    guide.screenshot(path=str(out / 'guide-mobile.png'), full_page=True)
+    screens = guide.evaluate('document.documentElement.scrollHeight / innerHeight')
+    check(f'guide 390: at most 13 screens long ({screens:.1f})', screens <= 13)
+    check('guide: zero uncaught JavaScript errors', not guide_errors)
     lp.close()
+    desk = browser.new_context(viewport={'width': 1440, 'height': 900}, locale='ja-JP')
+    guide = desk.new_page()
+    guide.goto(base + '/guides/mvp-development-cost', wait_until='networkidle')
+    check('guide 1440: readable column width', 600 <= guide.locator('main .wrap').evaluate('(e) => e.getBoundingClientRect().width') <= 760)
+    check('guide 1440: the three plans sit in one table', guide.locator('table.plans thead').evaluate('(e) => e.getBoundingClientRect().height > 20'))
+    guide.screenshot(path=str(out / 'guide-desktop.png'), full_page=True)
+    desk.close()
+    check('guide: the copy is the reviewed manuscript, not the interim draft', not guide_copy.get('draft'))
     browser.close()
 print(f'PASS: {len(results)} checks. No actual contact submissions.')
