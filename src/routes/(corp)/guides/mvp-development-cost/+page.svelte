@@ -12,10 +12,7 @@
 	// Every price is before tax and the 7 days count from the kickoff (owner, 2026-12-02, D-173).
 	// The service page marks only Lite and still says 契約時 until it follows.
 	const tax = facts.confirmed.tax;
-	const plans = facts.plans.map((plan) => ({
-		...plan,
-		price: plan.price.includes(tax) ? plan.price : plan.price + tax
-	}));
+	const plans = facts.plans.map((plan) => ({ ...plan, price: plan.price.replace(tax, '') }));
 	const dateJa = (value: string) => {
 		const [y, m, d] = value.split('-').map(Number);
 		return `${y}年${m}月${d}日`;
@@ -149,7 +146,9 @@
 							{#each plans as plan, i (plan.name)}
 								<tr>
 									<th scope="row">{plan.name}</th>
-									<td class="price" data-label="料金"><span class="nw">{plan.price}</span></td>
+									<td class="price"
+										><span class="nw">{plan.price}</span><span class="nw">{tax}</span></td
+									>
 									<td data-label="向いている段階">{copy.fit[i]}</td>
 								</tr>
 							{/each}
@@ -430,6 +429,13 @@
 		font-weight: 800;
 		color: var(--ink);
 	}
+	.plans tbody th,
+	.plans .price {
+		white-space: nowrap;
+	}
+	.plans td:last-child {
+		text-wrap: balance;
+	}
 	.addons .price {
 		text-align: right;
 	}
@@ -517,7 +523,10 @@
 			padding: 0;
 			border: 0;
 		}
-		.plans td::before {
+		.plans .price {
+			white-space: normal;
+		}
+		.plans td[data-label]::before {
 			content: attr(data-label) '：';
 			font-size: 14px;
 			font-weight: 400;

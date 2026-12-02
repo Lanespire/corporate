@@ -364,6 +364,7 @@ with sync_playwright() as p:
     guide.goto(base + '/guides/mvp-development-cost', wait_until='networkidle')
     check('guide 1440: readable column width', 600 <= guide.locator('main .wrap').evaluate('(e) => e.getBoundingClientRect().width') <= 760)
     check('guide 1440: the three plans sit in one table', guide.locator('table.plans thead').evaluate('(e) => e.getBoundingClientRect().height > 20'))
+    check('guide 1440: each plan name and price stays on one line', guide.locator('table.plans tbody th, table.plans .price').evaluate_all('(cells) => cells.every((c) => { const r = document.createRange(); r.selectNodeContents(c); return new Set([...r.getClientRects()].map((x) => Math.round(x.top))).size === 1; })'))
     guide.screenshot(path=str(out / 'guide-desktop.png'), full_page=True)
     desk.close()
     check('guide: the copy is the reviewed manuscript, not the interim draft', not guide_copy.get('draft'))
