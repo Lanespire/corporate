@@ -12,9 +12,11 @@ target = root / 'src/lib/corp/guides/mvp-cost-copy.json'
 args = [a for a in sys.argv[1:] if not a.startswith('--')]
 check_only = '--check' in sys.argv
 if len(args) != 1:
-    sys.exit('usage: import-guide-copy.py <guide-mvp-cost-copy.md> [--check]')
+    sys.exit('usage: import-guide-copy.py <guide-mvp-cost-copy.md> [--check] [--draft]')
 raw = Path(args[0]).read_bytes()
-text = raw.decode('utf-8')
+# The service page writes the range with a hyphen; the guide shows it the way Japanese prose does.
+text = raw.decode('utf-8').replace('2-4週間', '2〜4週間')
+draft = '--draft' in sys.argv
 
 blocks = {}
 key = None
@@ -72,11 +74,14 @@ for n in range(1, 6):
     copy['sections'].append({'id': f's{n}', 'heading': one(f'S{n} 見出し'), 'lead': one(f'S{n} 結論'), 'body': [] if n == 5 else paragraphs(f'S{n} 本文')})
 
 problems = []
+long = []
 
 
 def limit(name, value, most):
-    if not value or len(value) > most:
-        problems.append(f'{name}: {len(value)}字（1〜{most}字）: {value[:30]}')
+    if not value:
+        problems.append(f'{name}: 空')
+    elif len(value) > most:
+        long.append(f'{name}: {len(value)}字（1〜{most}字）: {value[:30]}')
 
 
 limit('title', copy['title'], 40)
@@ -129,10 +134,15 @@ for value in every:
     for word in BANNED:
         if word in value:
             problems.append(f'使わない言い方「{word}」: {value[:40]}')
+# A draft import keeps over-long lines so the preview can show them; the QA run refuses a draft.
+if long and draft:
+    print('長い行（仮の取り込みなので通す）：\n' + '\n'.join(long))
+else:
+    problems += long
 if problems:
     sys.exit('止めました：\n' + '\n'.join(problems))
 print(f"OK: 原稿 {copy['manuscript']}、本文 {body_size}字、FAQ {len(faq)} 個")
-if '--draft' in sys.argv:
+if draft:
     copy['draft'] = True
 if not check_only:
     target.write_text(json.dumps(copy, ensure_ascii=False, indent='\t') + '\n', encoding='utf-8')
