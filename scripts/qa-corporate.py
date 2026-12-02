@@ -341,7 +341,7 @@ with sync_playwright() as p:
     for width in [320, 360, 390]:
         guide.set_viewport_size({'width': width, 'height': 844})
         guide.wait_for_timeout(200)
-        wide_nodes = guide.evaluate('() => [...document.querySelectorAll("main table, main .box, main figure, main h1, main h2, main h3, main p, main li, main td, main th")].filter((n) => { const r = n.getBoundingClientRect(); return r.right > innerWidth + 1 || r.left < -1 || n.scrollWidth > n.clientWidth + 1; }).map((n) => n.tagName + "." + n.className + ":" + n.textContent.trim().slice(0, 12)).slice(0, 5)')
+        wide_nodes = guide.evaluate('() => [...document.querySelectorAll("main table, main .box, main figure, main h1, main h2, main h3, main p, main li, main td, main th")].filter((n) => { const r = n.getBoundingClientRect(); const head = n.closest("thead"); if (head && head.getBoundingClientRect().height <= 1) return false; return r.right > innerWidth + 1 || r.left < -1 || n.scrollWidth > n.clientWidth + 1; }).map((n) => n.tagName + "." + n.className + ":" + n.textContent.trim().slice(0, 12)).slice(0, 5)')
         check(f'guide {width}: nothing needs sideways scrolling: {wide_nodes}', not wide_nodes)
     guide.set_viewport_size({'width': 390, 'height': 844})
     check('guide 390: body text is at least 16px', guide.locator('main section p').evaluate_all('(ps) => ps.every((p) => parseFloat(getComputedStyle(p).fontSize) >= 16)'))
