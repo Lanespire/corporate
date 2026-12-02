@@ -17,6 +17,7 @@
 				<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- Links are fixed fragments on this page. -->
 				<a href={link.href}>{link.label}</a>
 			{/each}
+			<a href="https://lanespire.com/guides/mvp-development-cost">MVP開発の費用と期間</a>
 			<a class="email" href="mailto:info@lanespire.com">info@lanespire.com</a>
 		</nav>
 

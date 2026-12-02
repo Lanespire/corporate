@@ -311,6 +311,7 @@ with sync_playwright() as p:
     check('mvp: the three replacements appear once each', all(mvp_text.count(new) == 1 for new in ['オンライン相談はGoogle Meet対応', '要件が固まっていなくても相談可', 'AI活用で検証に予算を集中']))
     check('mvp: the NDA line and the card body stay', mvp_text.count('NDA締結も初回相談時に対応可') == 1 and mvp_text.count('同じ予算を検証に必要な部分へ集中させます') == 1)
     check('mvp 390: no page overflow', mvp.evaluate('document.documentElement.scrollWidth <= innerWidth + 1'))
+    check('mvp: the footer links to the guide once', [a.text_content().strip() for a in mvp.locator('a[href="https://lanespire.com/guides/mvp-development-cost"]').all()] == ['MVP開発の費用と期間'])
 
     # Guide: prices and scope are quoted from the mvp page, so a change there must fail here until the guide follows.
     guide_facts = json.loads((root / 'src/lib/corp/guides/mvp-cost-facts.json').read_text(encoding='utf-8'))
@@ -348,6 +349,8 @@ with sync_playwright() as p:
     guide.screenshot(path=str(out / 'guide-mobile.png'), full_page=True)
     screens = guide.evaluate('document.documentElement.scrollHeight / innerHeight')
     check(f'guide 390: at most 13 screens long ({screens:.1f})', screens <= 13)
+    split_names = guide.evaluate('() => { const out = []; const walk = document.createTreeWalker(document.querySelector("main"), NodeFilter.SHOW_TEXT); for (let n = walk.nextNode(); n; n = walk.nextNode()) for (const name of ["MVP検証 Lite", "Google Meet"]) for (let i = n.data.indexOf(name); i >= 0; i = n.data.indexOf(name, i + 1)) { const r = document.createRange(); r.setStart(n, i); r.setEnd(n, i + name.length); if (r.getClientRects().length > 1) out.push(n.data.slice(Math.max(0, i - 6), i + name.length)); } return out; }')
+    check(f'guide 390: product names stay on one line: {split_names}', not split_names)
     check('guide: zero uncaught JavaScript errors', not guide_errors)
     lp.close()
     desk = browser.new_context(viewport={'width': 1440, 'height': 900}, locale='ja-JP')

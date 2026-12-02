@@ -14,7 +14,7 @@
 		return `${y}年${m}月${d}日`;
 	};
 	const KEEP =
-		/(¥[\d,]+〜?(?:¥[\d,]+)?(?:（税抜）)?(?:\/[月件])?|\d+(?:[〜-]\d+)?(?:万円〜?(?:（税抜）)?|日|週間|画面|分|件|つ))/g;
+		/(MVP検証 Lite|Google Meet|¥[\d,]+〜?(?:¥[\d,]+)?(?:（税抜）)?(?:\/[月件])?|\d+(?:[〜-]\d+)?(?:万円〜?(?:（税抜）)?|日|週間|画面|分|件|つ))/g;
 	const parts = (value: string) =>
 		value
 			.split(KEEP)
@@ -132,7 +132,11 @@
 				{#if section.id === 's1'}
 					<table class="plans">
 						<thead>
-							<tr><th scope="col">プラン</th><th scope="col">料金</th><th scope="col">向いている段階</th></tr>
+							<tr
+								><th scope="col">プラン</th><th scope="col">料金</th><th scope="col"
+									>向いている段階</th
+								></tr
+							>
 						</thead>
 						<tbody>
 							{#each facts.plans as plan, i (plan.name)}

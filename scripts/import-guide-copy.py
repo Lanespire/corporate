@@ -96,7 +96,7 @@ if len(copy['points']) != 3:
 if not 5 <= len(faq) <= 6 or any(not item['q'] or not item['a'] for item in faq):
     problems.append(f'FAQ: {len(faq)} 個（5〜6個、質問と答えの両方）')
 for i, value in enumerate(copy['summary']):
-    limit(f'3行まとめ {i + 1}', value, 50)
+    limit(f'3行まとめ {i + 1}', value, 30)
 for i, value in enumerate(copy['fit']):
     limit(f'向いている段階 {i + 1}', value, 24)
 for i, value in enumerate(copy['points']):
@@ -104,7 +104,7 @@ for i, value in enumerate(copy['points']):
 if not 1 <= len(copy['answer']) <= 2 or not 1 <= len(copy['closing']) <= 2:
     problems.append('冒頭の答え・結び: 1〜2段落')
 for section in copy['sections']:
-    limit(f"{section['id']} 見出し", section['heading'], 32)
+    limit(f"{section['id']} 見出し", section['heading'], 28)
     limit(f"{section['id']} 結論", section['lead'], 70)
     if section['id'] != 's5' and not 1 <= len(section['body']) <= 3:
         problems.append(f"{section['id']} 本文: {len(section['body'])} 段落（1〜3）")
