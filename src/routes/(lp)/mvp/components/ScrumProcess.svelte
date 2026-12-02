@@ -30,7 +30,7 @@
 	<div class="mvp-container">
 		<header class="head">
 			<span class="mvp-eyebrow">SCRUM PROCESS</span>
-			<h2 id="scrum-heading" class="mvp-heading-2">契約から最短1週間で、初回デモまで。</h2>
+			<h2 id="scrum-heading" class="mvp-heading-2">キックオフから最短1週間で、初回デモまで。</h2>
 			<p class="mvp-lead">
 				条件が合えば、キックオフから最短7日で初回デモを共有。毎日進捗が見える形で、検証範囲に絞ってスプリントを回します。
 			</p>

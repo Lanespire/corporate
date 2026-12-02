@@ -312,6 +312,10 @@ with sync_playwright() as p:
     check('mvp: the NDA line and the card body stay', mvp_text.count('NDA締結も初回相談時に対応可') == 1 and mvp_text.count('同じ予算を検証に必要な部分へ集中させます') == 1)
     check('mvp 390: no page overflow', mvp.evaluate('document.documentElement.scrollWidth <= innerWidth + 1'))
     check('mvp: the footer links to the guide once', [a.text_content().strip() for a in mvp.locator('a[href="https://lanespire.com/guides/mvp-development-cost"]').all()] == ['MVP開発の費用と期間'])
+    # Owner, 2026-12-02 (D-173): every price is before tax and the 7 days count from the kickoff. The payment step 契約時 is a payment term and stays.
+    check('mvp: each plan and add-on price says before tax', mvp.locator('.plan-tier .plan-tier__tax').count() == 3 and mvp.locator('.addon-card .addon-card__tax').count() == 9 and set(texts(mvp.locator('.plan-tier__tax, .addon-card__tax'))) == {'（税抜）'})
+    check('mvp: the 7 days count from the kickoff, not from the contract', '契約から' not in mvp_text and mvp_text.count('キックオフから最短1週間で、初回デモまで。') == 1 and mvp_text.count('条件が合えば、キックオフから最短7日で初回デモ。') == 1)
+    check('mvp 390: each plan and add-on price stays inside its card', mvp.evaluate('() => [...document.querySelectorAll(".plan-tier__price, .addon-card__price")].every((p) => { const c = p.closest("li").getBoundingClientRect(); const r = p.getBoundingClientRect(); return r.right <= c.right + 1 && r.left >= c.left - 1; })'))
 
     # Guide: prices and scope are quoted from the mvp page, so a change there must fail here until the guide follows.
     guide_facts = json.loads((root / 'src/lib/corp/guides/mvp-cost-facts.json').read_text(encoding='utf-8'))
