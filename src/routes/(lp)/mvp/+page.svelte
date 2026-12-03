@@ -84,9 +84,9 @@
 
 	<main>
 		<Hero />
+		<Examples />
 		<Packages />
 		<ScrumProcess />
-		<Examples />
 		<Areas />
 		<Reasons />
 		<WhyCheap />

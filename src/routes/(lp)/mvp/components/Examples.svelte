@@ -13,7 +13,13 @@
 		<ul class="grid owned">
 			{#each ownedExamples as example (example.id)}
 				<li>
-					<a class="owned-card" href={example.url} target="_blank" rel="noopener">
+					<a
+						class="owned-card"
+						href={example.url}
+						target="_blank"
+						rel="noopener"
+						data-cta="mvp-example-{example.id}"
+					>
 						<span class="shot">
 							<enhanced:img
 								src={example.image}
@@ -57,6 +63,7 @@
 <style>
 	.examples {
 		background: var(--mvp-bg);
+		border-top: 1px solid var(--mvp-border);
 	}
 
 	.head {

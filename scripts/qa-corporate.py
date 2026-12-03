@@ -365,6 +365,14 @@ with sync_playwright() as p:
     check('launch-lp: the examples heading says whose LPs they are', texts(launch.locator('#examples .section-heading > *')) == ['制作例', '自社サービスのために制作したLP'])
     check('launch-lp: four examples with the company site\'s names and tags', cards(launch, '#examples a.example-card', ['.example-tag', 'strong']) == [(p['url'], p['tag'], p['name']) for p in owned])
     check('mvp: own services first, then cases', texts(mvp.locator('#examples h2')) == ['自社サービス', '開発事例'])
+    # Boss, 2026-12-03: one plain line under the Launch LP examples, because the plans sit right below. It states no new fact about what a plan includes.
+    example_note = '上の4つは、料金プランで制作したものではありません。プランごとの内容は、下の料金プランをご覧ください。'
+    check('launch-lp: the examples say they were not made on a plan, in one readable line above the plans', texts(launch.locator('#examples .example-note')) == [example_note] and launch.locator('#examples .example-note').evaluate('(e) => parseFloat(getComputedStyle(e).fontSize) >= 14 && e.getBoundingClientRect().top > document.querySelector("#examples .example-grid").getBoundingClientRect().bottom && e.getBoundingClientRect().bottom < document.querySelector("#price").getBoundingClientRect().top + 1'))
+    # The section sits right under the first view (it was at 56% of the page), and stays apart from the reasons.
+    mvp_order = mvp.evaluate('() => [...document.querySelectorAll("main > section")].map((s) => s.id)')
+    check(f'mvp: the examples come right after the first view and apart from the reasons: {mvp_order}', mvp_order[:3] == ['top', 'examples', 'services'] and mvp_order.index('reasons') - mvp_order.index('examples') >= 2)
+    # Clicks on the examples are counted by name, so a day with no enquiry can be read as no visit or no click.
+    check('examples: each public-site link has its own click name', [a.get_attribute('data-cta') for a in launch.locator('#examples a').all()] == ['launch-lp-example-' + p['id'] for p in owned] and [a.get_attribute('data-cta') for a in mvp.locator('#examples a').all()] == ['mvp-example-' + p['id'] for p in owned])
     check('mvp: four own services with the company site\'s names, tags and descriptions', cards(mvp, '#examples a.owned-card', ['.tag', '.name', '.desc']) == [(p['url'], p['tag'], p['name'], p['description']) for p in owned])
     shown_cases = [(c.locator('.tag').text_content().strip() if c.locator('.tag').count() else None, c.locator('h3').text_content().strip(), c.locator('p').text_content().strip(), c.evaluate('(e) => e.children.length')) for c in mvp.locator('#examples .case-card').all()]
     check('mvp: the cases are the company site\'s large cards, word for word, with nothing added', shown_cases == [(c['industry'], c['title'], c['summary'], 3 if c['industry'] else 2) for c in featured])

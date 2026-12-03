@@ -370,7 +370,13 @@
 			<ul class="example-grid">
 				{#each ownedExamples as example (example.id)}
 					<li>
-						<a class="example-card" href={example.url} target="_blank" rel="noopener">
+						<a
+							class="example-card"
+							href={example.url}
+							target="_blank"
+							rel="noopener"
+							data-cta="launch-lp-example-{example.id}"
+						>
 							<span class="example-shot">
 								<enhanced:img src={example.image} alt="{example.name}のLPの画面" loading="lazy" />
 							</span>
@@ -386,6 +392,9 @@
 					</li>
 				{/each}
 			</ul>
+
+			<!-- Boss, 2026-12-03: the plans sit right below, so say plainly that these four were not made on a plan. No new fact about what a plan includes. -->
+			<p class="example-note">上の4つは、料金プランで制作したものではありません。プランごとの内容は、下の料金プランをご覧ください。</p>
 		</section>
 
 		<section class="pricing dot-bg" id="price">
@@ -1076,6 +1085,15 @@
 		line-height: 1.4;
 		margin-top: 2px;
 		white-space: nowrap;
+	}
+
+	.example-note {
+		font-size: 14px;
+		font-weight: 700;
+		line-height: 1.7;
+		margin: 26px auto 0;
+		max-width: 700px;
+		text-align: center;
 	}
 
 	.pricing {
