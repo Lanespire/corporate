@@ -661,6 +661,12 @@
 		}
 	}
 
+	/* The header floats over the page, so a jump to a section stops below it. */
+	.lp-page section[id],
+	.support-option {
+		scroll-margin-top: 96px;
+	}
+
 	h1,
 	h2,
 	h3,
@@ -1687,6 +1693,11 @@
 					284px / 18px 18px,
 				linear-gradient(#fff 0 94px, var(--blue) 94px);
 			padding: 24px 18px 62px;
+		}
+
+		.lp-page section[id],
+		.support-option {
+			scroll-margin-top: 84px;
 		}
 
 		.examples {

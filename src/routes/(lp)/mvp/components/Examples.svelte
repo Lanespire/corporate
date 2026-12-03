@@ -64,6 +64,8 @@
 	.examples {
 		background: var(--mvp-bg);
 		border-top: 1px solid var(--mvp-border);
+		/* A direct link to this section stops below the sticky header. */
+		scroll-margin-top: 80px;
 	}
 
 	.head {

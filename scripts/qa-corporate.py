@@ -354,6 +354,9 @@ with sync_playwright() as p:
     # Owner, 2026-12-03 (D-192): no startup has ordered an MVP, so the heading no longer says startups choose it. The six reasons stay as they were.
     check('mvp: the reasons heading makes no claim about who chose it', texts(mvp.locator('#reasons h2')) == ['新規事業の検証に向いている6つの理由'] and '選ばれ' not in mvp_text)
     check('mvp: the six reasons are unchanged', texts(mvp.locator('#reasons .card h3')) == ['最短7日で方向性が見える', '直接契約・再委託なし', '最初の範囲が明確', 'スクラムで毎週前進', 'AI活用で検証に予算を集中', 'そのまま自走できる引き継ぎ'])
+    # Owner, 2026-12-03 (D-195): the templates page names the section テンプレートの価値 in both menus. Nothing else on that page is changed here.
+    templates_html = (root / 'static/templates/index.html').read_text(encoding='utf-8')
+    check('templates: neither menu says it was chosen', '選ばれ' not in templates_html and templates_html.count('<a href="#value">テンプレートの価値</a') == 2)
     # Owner, 2026-12-03 (D-193): the Launch LP consultation is free. Its length, count and format are not confirmed, so the page does not state them.
     check('launch-lp: the consult buttons and the form heading say it is free', [launch.locator(s).text_content().strip() for s in ['.header-cta', '.hero .line-button', '#contact h2', '#contact .submit-btn']] == ['無料で導入相談', '無料で導入相談する', 'まずは無料で導入相談してみませんか？', '導入相談を送信（無料）'])
     check('launch-lp: the consultation has no unconfirmed length or format', not [w for w in ['30分', 'Google Meet', 'オンライン相談', '何度でも'] if w in launch_flat])
@@ -412,6 +415,12 @@ with sync_playwright() as p:
         wide = launch.evaluate('() => [...document.querySelectorAll("main h1, main h2, main h3, main p, main li, main article, main .hero-badges span")].filter((n) => { const r = n.getBoundingClientRect(); return r.width > 0 && (r.right > innerWidth + 1 || r.left < -1); }).map((n) => n.tagName + "." + n.className.toString().split(" ")[0] + ":" + n.textContent.trim().slice(0, 10)).slice(0, 5)')
         check(f'launch-lp {width}: nothing runs past the screen: {wide}', not wide and launch.evaluate('document.documentElement.scrollWidth <= innerWidth + 1'))
     launch.set_viewport_size({'width': 390, 'height': 844})
+    # A jump to a section must not leave its heading under the floating header (found on #examples, 2026-12-03).
+    under_header = "(ids) => ids.filter((id) => { const target = document.getElementById(id); target.scrollIntoView({ behavior: 'instant', block: 'start' }); const head = target.querySelector('.section-heading, h2') || target; return head.getBoundingClientRect().top < document.querySelector('.lp-header').getBoundingClientRect().bottom - 1; })"
+    jump_ids = ['examples', 'price', 'flow', 'faq', 'contact']
+    hidden = launch.evaluate(under_header, jump_ids)
+    check(f'launch-lp 390: a jump to a section stops below the header: {hidden}', not hidden)
+    launch.evaluate('window.scrollTo(0, 0)')
     launch.screenshot(path=str(out / 'launch-lp-mobile.png'), full_page=True)
 
     # Guide: prices and scope are quoted from the mvp page, so a change there must fail here until the guide follows.
@@ -485,6 +494,9 @@ with sync_playwright() as p:
         check(f'launch-lp {width}: card text stays inside its card: {spilled}', not spilled and wide_launch.evaluate('document.documentElement.scrollWidth <= innerWidth + 1'))
         spilled = wide_launch.evaluate(inside, '#examples .example-card')
         check(f'launch-lp {width}: four examples sit two by two with their text inside: {spilled}', not spilled and wide_launch.evaluate(columns_of, '#examples .example-grid > li') == 2 and wide_launch.evaluate(rows, '#examples .example-grid > li') == 2)
+    hidden = wide_launch.evaluate(under_header, jump_ids)
+    check(f'launch-lp 1440: a jump to a section stops below the header: {hidden}', not hidden)
+    wide_launch.evaluate('window.scrollTo(0, 0)')
     wide_launch.screenshot(path=str(out / 'launch-lp-desktop.png'), full_page=True)
     desk.close()
     check('guide: the copy is the reviewed manuscript, not the interim draft', not guide_copy.get('draft'))
