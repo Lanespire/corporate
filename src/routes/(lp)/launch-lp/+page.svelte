@@ -4,12 +4,14 @@
 	import problemImage from '$lib/assets/images/launch_lp_ref_problem.png?enhanced';
 	import BadgeJapaneseYen from 'lucide-svelte/icons/badge-japanese-yen';
 	import ClipboardList from 'lucide-svelte/icons/clipboard-list';
+	import ExternalLink from 'lucide-svelte/icons/external-link';
 	import LayoutTemplate from 'lucide-svelte/icons/layout-template';
 	import MessageCircle from 'lucide-svelte/icons/message-circle';
 	import MonitorCog from 'lucide-svelte/icons/monitor-cog';
 	import PackageCheck from 'lucide-svelte/icons/package-check';
 	import Smartphone from 'lucide-svelte/icons/smartphone';
 	import Timer from 'lucide-svelte/icons/timer';
+	import { ownedExamples } from '$lib/lp/examples';
 
 	type Plan = {
 		name: string;
@@ -356,6 +358,34 @@
 					</article>
 				{/each}
 			</div>
+		</section>
+
+		<!-- Owner, 2026-12-03 (D-191): LPs Lanespire made for its own services. Names and tags are the company site's own. -->
+		<section class="examples" id="examples">
+			<div class="section-heading">
+				<p>制作例</p>
+				<h2>自社サービスのために制作したLP</h2>
+			</div>
+
+			<ul class="example-grid">
+				{#each ownedExamples as example (example.id)}
+					<li>
+						<a class="example-card" href={example.url} target="_blank" rel="noopener">
+							<span class="example-shot">
+								<enhanced:img src={example.image} alt="{example.name}のLPの画面" loading="lazy" />
+							</span>
+							<span class="example-text">
+								<span class="example-tag">{example.tag}</span>
+								<strong>{example.name}</strong>
+								<span class="example-link">
+									公開サイト
+									<ExternalLink size={14} strokeWidth={2.4} aria-hidden="true" />
+								</span>
+							</span>
+						</a>
+					</li>
+				{/each}
+			</ul>
 		</section>
 
 		<section class="pricing dot-bg" id="price">
@@ -956,6 +986,93 @@
 		line-height: 1.55;
 	}
 
+	/* Examples: LPs made for Lanespire's own services (owner, 2026-12-03, D-191). */
+	.examples {
+		background: #fff;
+		padding: 30px 24px 36px;
+	}
+
+	.example-grid {
+		display: grid;
+		gap: 24px 22px;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		list-style: none;
+		margin: 0 auto;
+		max-width: 700px;
+		padding: 0;
+	}
+
+	.example-grid li {
+		min-width: 0;
+	}
+
+	.example-card {
+		background: #fff;
+		border: 3px solid #111;
+		border-radius: 9px;
+		box-shadow: 7px 7px 0 #111;
+		display: flex;
+		flex-direction: column;
+		height: 100%;
+		overflow: hidden;
+		transition:
+			box-shadow 180ms ease,
+			transform 180ms ease;
+	}
+
+	.example-card:hover {
+		box-shadow: 9px 9px 0 #111;
+		transform: translate(-2px, -2px);
+	}
+
+	.example-shot {
+		background: var(--soft);
+		border-bottom: 3px solid #111;
+		display: block;
+	}
+
+	.example-shot img {
+		aspect-ratio: 16 / 10;
+		display: block;
+		height: auto;
+		object-fit: cover;
+		object-position: top;
+		width: 100%;
+	}
+
+	.example-text {
+		display: grid;
+		gap: 4px;
+		justify-items: start;
+		min-width: 0;
+		padding: 12px 14px 13px;
+	}
+
+	.example-tag {
+		color: var(--blue-dark);
+		font-size: 13px;
+		font-weight: 800;
+		line-height: 1.4;
+	}
+
+	.example-text strong {
+		font-size: 18px;
+		font-weight: 900;
+		line-height: 1.3;
+	}
+
+	.example-link {
+		align-items: center;
+		color: #4a5563;
+		display: inline-flex;
+		font-size: 13px;
+		font-weight: 800;
+		gap: 5px;
+		line-height: 1.4;
+		margin-top: 2px;
+		white-space: nowrap;
+	}
+
 	.pricing {
 		padding: 22px 24px 24px;
 	}
@@ -1542,6 +1659,36 @@
 					284px / 18px 18px,
 				linear-gradient(#fff 0 94px, var(--blue) 94px);
 			padding: 24px 18px 62px;
+		}
+
+		.examples {
+			padding: 36px 18px 40px;
+		}
+
+		.example-grid {
+			gap: 16px 12px;
+		}
+
+		.example-card {
+			border-width: 2px;
+			box-shadow: 4px 4px 0 #111;
+		}
+
+		.example-card:hover {
+			box-shadow: 4px 4px 0 #111;
+			transform: none;
+		}
+
+		.example-shot {
+			border-bottom-width: 2px;
+		}
+
+		.example-text {
+			padding: 9px 10px 10px;
+		}
+
+		.example-text strong {
+			font-size: 15px;
 		}
 
 		.problem-card {

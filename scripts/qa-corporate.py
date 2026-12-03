@@ -357,6 +357,42 @@ with sync_playwright() as p:
     # Owner, 2026-12-03 (D-193): the Launch LP consultation is free. Its length, count and format are not confirmed, so the page does not state them.
     check('launch-lp: the consult buttons and the form heading say it is free', [launch.locator(s).text_content().strip() for s in ['.header-cta', '.hero .line-button', '#contact h2', '#contact .submit-btn']] == ['無料で導入相談', '無料で導入相談する', 'まずは無料で導入相談してみませんか？', '導入相談を送信（無料）'])
     check('launch-lp: the consultation has no unconfirmed length or format', not [w for w in ['30分', 'Google Meet', 'オンライン相談', '何度でも'] if w in launch_flat])
+    # Owner, 2026-12-03 (D-191): the examples are four own services and the company site's large cases, word for word. No customer voices, no Fanstok.
+    projects = {p['id']: p for p in json.loads((root / 'src/lib/corporate/projects.json').read_text(encoding='utf-8'))}
+    owned = [projects[i] for i in ['nighttable', 'lashmie', 'marubatsu', 'hojin-info']]
+    check('examples: the four services are the company\'s own, each with a public site', all(p['kind'] == 'owned' and p['url'] for p in owned))
+    cards = lambda page, card, parts: [tuple([a.get_attribute('href')] + [a.locator(part).text_content().strip() for part in parts]) for a in page.locator(card).all()]
+    check('launch-lp: the examples heading says whose LPs they are', texts(launch.locator('#examples .section-heading > *')) == ['制作例', '自社サービスのために制作したLP'])
+    check('launch-lp: four examples with the company site\'s names and tags', cards(launch, '#examples a.example-card', ['.example-tag', 'strong']) == [(p['url'], p['tag'], p['name']) for p in owned])
+    check('mvp: own services first, then cases', texts(mvp.locator('#examples h2')) == ['自社サービス', '開発事例'])
+    check('mvp: four own services with the company site\'s names, tags and descriptions', cards(mvp, '#examples a.owned-card', ['.tag', '.name', '.desc']) == [(p['url'], p['tag'], p['name'], p['description']) for p in owned])
+    shown_cases = [(c.locator('.tag').text_content().strip() if c.locator('.tag').count() else None, c.locator('h3').text_content().strip(), c.locator('p').text_content().strip(), c.evaluate('(e) => e.children.length')) for c in mvp.locator('#examples .case-card').all()]
+    check('mvp: the cases are the company site\'s large cards, word for word, with nothing added', shown_cases == [(c['industry'], c['title'], c['summary'], 3 if c['industry'] else 2) for c in featured])
+    case_note = '企業名は非公開で掲載しています。'
+    check('mvp: the cases note is the company site\'s sentence', texts(mvp.locator('#examples .note')) == [case_note] and f"note: '{case_note}'" in (root / 'src/lib/corp/content.ts').read_text(encoding='utf-8'))
+    inside = '(sel) => [...document.querySelectorAll(sel)].flatMap((card) => { const c = card.getBoundingClientRect(); return [card, ...card.querySelectorAll("*")].filter((e) => { const r = e.getBoundingClientRect(); return r.width > 0 && (r.right > Math.min(c.right, innerWidth) + 1 || r.left < Math.max(c.left, 0) - 1 || r.bottom > c.bottom + 1 || e.scrollWidth > e.clientWidth + 1); }).map((e) => e.tagName + ":" + e.textContent.trim().slice(0, 10)); }).slice(0, 5)'
+    rows = '(sel) => new Set([...document.querySelectorAll(sel)].map((e) => Math.round(e.getBoundingClientRect().top))).size'
+    columns_of = '(sel) => new Set([...document.querySelectorAll(sel)].map((e) => Math.round(e.getBoundingClientRect().left))).size'
+    for name, lp_page in [('launch-lp', launch), ('mvp', mvp)]:
+        example_text = lp_page.locator('#examples').text_content()
+        found = [w for w in PERSONAL + ['Fanstok', '業務委託', '体制', '担当範囲', '稼働', 'お客様の声', 'お客さまの声', '選ばれ', '導入実績', 'ゼロから', '一貫して', '新規開発', '開発しました', '構築しました', 'ドル'] if w in example_text]
+        check(f'{name}: the examples carry no personal, team or customer-voice wording: {found}', not found)
+        links = lp_page.locator('#examples a').all()
+        check(f'{name}: each example opens the public site in a new tab', len(links) == 4 and all(a.get_attribute('target') == '_blank' and a.get_attribute('rel') == 'noopener' for a in links))
+        for shot in lp_page.locator('#examples img').all():
+            shot.scroll_into_view_if_needed()
+        lp_page.wait_for_function('[...document.querySelectorAll("#examples img")].every((i) => i.complete && i.naturalWidth > 0)', timeout=15000)
+        check(f'{name}: four example pictures load and each has its own alt', len(set(i.get_attribute('alt') for i in lp_page.locator('#examples img').all())) == 4 and all(i.get_attribute('alt') for i in lp_page.locator('#examples img').all()))
+    for width in [320, 360, 390]:
+        launch.set_viewport_size({'width': width, 'height': 844})
+        mvp.set_viewport_size({'width': width, 'height': 844})
+        launch.wait_for_timeout(200)
+        spilled = launch.evaluate(inside, '#examples .example-card')
+        check(f'launch-lp {width}: four examples sit two by two with their text inside: {spilled}', not spilled and launch.evaluate(columns_of, '#examples .example-grid > li') == 2 and launch.evaluate(rows, '#examples .example-grid > li') == 2)
+        spilled = mvp.evaluate(inside, '#examples .owned-card, #examples .case-card')
+        check(f'mvp {width}: the examples keep their text inside and the page does not scroll sideways: {spilled}', not spilled and mvp.evaluate('document.documentElement.scrollWidth <= innerWidth + 1'))
+    mvp.set_viewport_size({'width': 390, 'height': 844})
+    mvp.screenshot(path=str(out / 'mvp-mobile.png'), full_page=True)
     small_text = '() => [...document.querySelectorAll("body *")].filter((e) => { const r = e.getBoundingClientRect(); const cs = getComputedStyle(e); return r.width > 0 && r.height > 0 && cs.visibility !== "hidden" && [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()) && parseFloat(cs.fontSize) < 12; }).map((e) => e.tagName + "." + e.className.toString().split(" ")[0] + ":" + e.textContent.trim().slice(0, 10)).slice(0, 5)'
     for width in [320, 360, 390]:
         launch.set_viewport_size({'width': width, 'height': 844})
@@ -424,6 +460,8 @@ with sync_playwright() as p:
     wide_mvp = desk.new_page()
     wide_mvp.goto(base + '/mvp.html', wait_until='networkidle')
     check('mvp 1440: the consult checks break only between phrases', wide_mvp.locator('.checks .check-part').evaluate_all('(parts) => parts.length === 7 && parts.every((p) => { const r = document.createRange(); r.selectNodeContents(p); return new Set([...r.getClientRects()].map((x) => Math.round(x.top))).size === 1; })'))
+    check('mvp 1440: four services and four cases each sit in one row', [wide_mvp.evaluate(rows, s) for s in ['#examples .owned > li', '#examples .cases > li']] == [1, 1] and not wide_mvp.evaluate(inside, '#examples .owned-card, #examples .case-card'))
+    wide_mvp.screenshot(path=str(out / 'mvp-desktop.png'), full_page=True)
     wide_launch = desk.new_page()
     wide_launch.goto(base + '/launch-lp.html', wait_until='networkidle')
     for width in [821, 1024, 1440]:
@@ -435,6 +473,8 @@ with sync_playwright() as p:
         check(f'launch-lp {width}: three points, three plans and five steps each stay side by side: {columns}', columns == [3, 3, 5])
         spilled = wide_launch.evaluate('() => [...document.querySelectorAll(".benefit-card p, .plan-card li, .flow-grid h3, .flow-grid p, .support-option h3, .support-price > p, .support-price li")].filter((e) => { const r = e.getBoundingClientRect(); if (!r.width) return false; const c = e.closest("article, .support-option").getBoundingClientRect(); return r.right > c.right + 1 || r.left < c.left - 1 || r.bottom > c.bottom + 1 || e.scrollWidth > e.clientWidth + 1; }).map((e) => e.textContent.trim().slice(0, 10)).slice(0, 5)')
         check(f'launch-lp {width}: card text stays inside its card: {spilled}', not spilled and wide_launch.evaluate('document.documentElement.scrollWidth <= innerWidth + 1'))
+        spilled = wide_launch.evaluate(inside, '#examples .example-card')
+        check(f'launch-lp {width}: four examples sit two by two with their text inside: {spilled}', not spilled and wide_launch.evaluate(columns_of, '#examples .example-grid > li') == 2 and wide_launch.evaluate(rows, '#examples .example-grid > li') == 2)
     wide_launch.screenshot(path=str(out / 'launch-lp-desktop.png'), full_page=True)
     desk.close()
     check('guide: the copy is the reviewed manuscript, not the interim draft', not guide_copy.get('draft'))

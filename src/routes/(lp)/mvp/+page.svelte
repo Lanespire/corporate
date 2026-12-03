@@ -6,6 +6,7 @@
 	import Hero from './components/Hero.svelte';
 	import Packages from './components/Packages.svelte';
 	import ScrumProcess from './components/ScrumProcess.svelte';
+	import Examples from './components/Examples.svelte';
 	import Areas from './components/Areas.svelte';
 	import Reasons from './components/Reasons.svelte';
 	import WhyCheap from './components/WhyCheap.svelte';
@@ -85,6 +86,7 @@
 		<Hero />
 		<Packages />
 		<ScrumProcess />
+		<Examples />
 		<Areas />
 		<Reasons />
 		<WhyCheap />
