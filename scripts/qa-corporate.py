@@ -366,7 +366,7 @@ with sync_playwright() as p:
     check('launch-lp: four examples with the company site\'s names and tags', cards(launch, '#examples a.example-card', ['.example-tag', 'strong']) == [(p['url'], p['tag'], p['name']) for p in owned])
     check('mvp: own services first, then cases', texts(mvp.locator('#examples h2')) == ['自社サービス', '開発事例'])
     # Boss, 2026-12-03: one plain line under the Launch LP examples, because the plans sit right below. It states no new fact about what a plan includes.
-    example_note = '上の4つは、料金プランで制作したものではありません。プランごとの内容は、下の料金プランをご覧ください。'
+    example_note = 'いずれも料金プランで制作したものではありません。プランごとの内容は、下の料金プランをご覧ください。'
     check('launch-lp: the examples say they were not made on a plan, in one readable line above the plans', texts(launch.locator('#examples .example-note')) == [example_note] and launch.locator('#examples .example-note').evaluate('(e) => parseFloat(getComputedStyle(e).fontSize) >= 14 && e.getBoundingClientRect().top > document.querySelector("#examples .example-grid").getBoundingClientRect().bottom && e.getBoundingClientRect().bottom < document.querySelector("#price").getBoundingClientRect().top + 1'))
     # The section sits right under the first view (it was at 56% of the page), and stays apart from the reasons.
     mvp_order = mvp.evaluate('() => [...document.querySelectorAll("main > section")].map((s) => s.id)')
@@ -398,6 +398,7 @@ with sync_playwright() as p:
         spilled = launch.evaluate(inside, '#examples .example-card')
         check(f'launch-lp {width}: four examples sit two by two with their text inside: {spilled}', not spilled and launch.evaluate(columns_of, '#examples .example-grid > li') == 2 and launch.evaluate(rows, '#examples .example-grid > li') == 2)
         check(f'launch-lp {width}: the examples heading breaks only between its two phrases', launch.locator('#examples h2 span').evaluate_all('(parts) => parts.length === 2 && parts.every((p) => { const r = document.createRange(); r.selectNodeContents(p); return new Set([...r.getClientRects()].map((x) => Math.round(x.top))).size === 1; })'))
+        check(f'launch-lp {width}: the examples note breaks only between its phrases', launch.locator('#examples .example-note span').evaluate_all('(parts) => parts.length === 4 && parts.every((p) => { const r = document.createRange(); r.selectNodeContents(p); return new Set([...r.getClientRects()].map((x) => Math.round(x.top))).size === 1; })'))
         spilled = mvp.evaluate(inside, '#examples .owned-card, #examples .case-card')
         check(f'mvp {width}: the examples keep their text inside and the page does not scroll sideways: {spilled}', not spilled and mvp.evaluate('document.documentElement.scrollWidth <= innerWidth + 1'))
     mvp.set_viewport_size({'width': 390, 'height': 844})

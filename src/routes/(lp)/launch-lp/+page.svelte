@@ -394,7 +394,7 @@
 			</ul>
 
 			<!-- Boss, 2026-12-03: the plans sit right below, so say plainly that these four were not made on a plan. No new fact about what a plan includes. -->
-			<p class="example-note">上の4つは、料金プランで制作したものではありません。プランごとの内容は、下の料金プランをご覧ください。</p>
+			<p class="example-note"><span>いずれも料金プランで</span><span>制作したものではありません。</span><span>プランごとの内容は、</span><span>下の料金プランをご覧ください。</span></p>
 		</section>
 
 		<section class="pricing dot-bg" id="price">
@@ -1085,6 +1085,11 @@
 		line-height: 1.4;
 		margin-top: 2px;
 		white-space: nowrap;
+	}
+
+	/* The note breaks only between its phrases, never inside a word. */
+	.example-note span {
+		display: inline-block;
 	}
 
 	.example-note {
