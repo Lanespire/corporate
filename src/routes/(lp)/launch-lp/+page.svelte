@@ -223,20 +223,20 @@
 </script>
 
 <svelte:head>
-	<title>Launch LP - 低価格で成果につながるLP制作</title>
+	<title>LP制作 19,800円〜・最短5営業日で納品｜Launch LP</title>
 	<meta
 		name="description"
-		content="Light 19,800円、Standard 49,800円、Pro 98,000円。納品後の公開・運用サポートも月額9,800円で依頼できるLP制作サービス。"
+		content="LP制作を Light 19,800円・Standard 49,800円・Pro 98,000円の3プランで。掲載内容と画像素材が揃っていれば最短5営業日で納品します。公開・運用サポートは月額9,800円。"
 	/>
 	<link rel="canonical" href="https://launch-lp.lanespire.com/" />
 
 	<!-- Open Graph -->
 	<meta property="og:type" content="website" />
 	<meta property="og:site_name" content="Launch LP" />
-	<meta property="og:title" content="Launch LP - 低価格で成果につながるLP制作" />
+	<meta property="og:title" content="LP制作 19,800円〜・最短5営業日で納品｜Launch LP" />
 	<meta
 		property="og:description"
-		content="Light 19,800円、Standard 49,800円、Pro 98,000円。短納期・スマホ対応のLP制作サービス。"
+		content="LP制作を Light 19,800円・Standard 49,800円・Pro 98,000円の3プランで。最短5営業日で納品、スマホ対応。"
 	/>
 	<meta property="og:url" content="https://launch-lp.lanespire.com/" />
 	<meta property="og:image" content="https://launch-lp.lanespire.com/ogp/launch-lp-og.png" />
@@ -246,10 +246,10 @@
 
 	<!-- Twitter Card -->
 	<meta name="twitter:card" content="summary_large_image" />
-	<meta name="twitter:title" content="Launch LP - 低価格で成果につながるLP制作" />
+	<meta name="twitter:title" content="LP制作 19,800円〜・最短5営業日で納品｜Launch LP" />
 	<meta
 		name="twitter:description"
-		content="Light 19,800円、Standard 49,800円、Pro 98,000円。短納期・スマホ対応のLP制作サービス。"
+		content="LP制作を Light 19,800円・Standard 49,800円・Pro 98,000円の3プランで。最短5営業日で納品、スマホ対応。"
 	/>
 	<meta name="twitter:image" content="https://launch-lp.lanespire.com/ogp/launch-lp-og.png" />
 
@@ -1535,6 +1535,16 @@
 
 		.benefit-card {
 			min-height: 0;
+			padding: 18px 18px 16px;
+		}
+
+		.benefit-card h3 {
+			font-size: 17px;
+		}
+
+		.benefit-card p {
+			font-size: 14px;
+			line-height: 1.65;
 		}
 
 		.plan-card.featured {
@@ -1542,8 +1552,38 @@
 		}
 
 		.recommend {
+			font-size: 12px;
 			position: static;
 			margin: -24px -22px 18px;
+		}
+
+		.plan-card li {
+			font-size: 14px;
+			line-height: 1.5;
+			padding-left: 26px;
+		}
+
+		.plan-card li::before {
+			height: 17px;
+			top: 2px;
+			width: 17px;
+		}
+
+		.plan-card ul {
+			gap: 9px;
+		}
+
+		.support-price > p {
+			font-size: 14px;
+		}
+
+		.flow-grid h3 {
+			font-size: 16px;
+			margin-bottom: 6px;
+		}
+
+		.flow-grid p {
+			font-size: 14px;
 		}
 
 		.support-option {
@@ -1612,8 +1652,8 @@
 		}
 
 		.hero-badges span {
-			font-size: 11px;
-			padding: 8px 11px;
+			font-size: 12px;
+			padding: 8px 10px;
 		}
 
 		.hero h1 {

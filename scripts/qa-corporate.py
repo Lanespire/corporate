@@ -305,7 +305,7 @@ with sync_playwright() as p:
     lp = browser.new_context(viewport={'width': 390, 'height': 844}, locale='ja-JP')
     mvp = lp.new_page()
     mvp.goto(base + '/mvp.html', wait_until='networkidle')  # /mvp is a folder of static files in the build
-    check('mvp: the LP itself is loaded', mvp.title().startswith('Lanespire MVP') and mvp.locator('form[name="mvp-contact"]').count() == 1)
+    check('mvp: the LP itself is loaded', mvp.title().endswith('Lanespire MVP') and mvp.locator('form[name="mvp-contact"]').count() == 1)
     mvp_text = mvp.evaluate('() => { const c = document.body.cloneNode(true); c.querySelectorAll("script, style, noscript").forEach((n) => n.remove()); return c.textContent; }')
     check('mvp: the three unsourced figures are gone', all(mvp_text.count(old) == 0 for old in ['平均返信スピード', '当日中', '相談からキックオフまで', '中央値5営業日', '開発速度2〜3倍']))
     check('mvp: the three replacements appear once each', all(mvp_text.count(new) == 1 for new in ['オンライン相談はGoogle Meet対応', '要件が固まっていなくても相談可', 'AI活用で検証に予算を集中']))
@@ -316,6 +316,36 @@ with sync_playwright() as p:
     check('mvp: each plan and add-on price says before tax', mvp.locator('.plan-tier .plan-tier__tax').count() == 3 and mvp.locator('.addon-card .addon-card__tax').count() == 9 and set(texts(mvp.locator('.plan-tier__tax, .addon-card__tax'))) == {'（税抜）'})
     check('mvp: the 7 days count from the kickoff, not from the contract', '契約から' not in mvp_text and mvp_text.count('キックオフから最短1週間で、初回デモまで。') == 1 and mvp_text.count('条件が合えば、キックオフから最短7日で初回デモ。') == 1)
     check('mvp 390: each plan and add-on price stays inside its card', mvp.evaluate('() => [...document.querySelectorAll(".plan-tier__price, .addon-card__price")].every((p) => { const c = p.closest("li").getBoundingClientRect(); const r = p.getBoundingClientRect(); return r.right <= c.right + 1 && r.left >= c.left - 1; })'))
+
+    # Titles and descriptions name the service the way buyers ask for it, using only figures the page itself shows.
+    body_text = '() => { const c = document.body.cloneNode(true); c.querySelectorAll("script, style, noscript").forEach((n) => n.remove()); return c.textContent; }'
+    head = lambda page, selector: page.locator(f'head meta[{selector}]').get_attribute('content')
+    mvp_flat = re.sub(r'\s+', '', mvp_text)
+    mvp_title = 'MVP開発｜最短7日で初回デモ・¥500,000〜（税抜）｜Lanespire MVP'
+    check('mvp: title names MVP開発 with the page price and its tax wording', mvp.title() == head(mvp, 'property="og:title"') == head(mvp, 'name="twitter:title"') == mvp_title and '最短7日で初回デモ' in mvp_flat and '¥500,000〜（税抜）' in mvp_flat)
+    mvp_desc = head(mvp, 'name="description"')
+    check('mvp: description keeps the kickoff condition', 'MVP開発' in mvp_desc and '条件が合えばキックオフから最短7日で初回デモ' in mvp_desc and '契約から' not in mvp_desc)
+    untaxed_head = [m.get_attribute('content') for m in mvp.locator('head meta[content*="¥"]').all() if '税抜' not in m.get_attribute('content')]
+    check(f'mvp: every price in the head says before tax: {untaxed_head}', not untaxed_head)
+    launch = lp.new_page()
+    launch.goto(base + '/launch-lp.html', wait_until='networkidle')
+    launch_flat = re.sub(r'\s+', '', launch.evaluate(body_text))
+    launch_title = 'LP制作 19,800円〜・最短5営業日で納品｜Launch LP'
+    check('launch-lp: the LP itself is loaded', launch.locator('h1').count() == 1 and launch.locator('form[name="launch-lp-contact"]').count() == 1)
+    check('launch-lp: title carries the page price and days', launch.title() == head(launch, 'property="og:title"') == head(launch, 'name="twitter:title"') == launch_title)
+    launch_figures = re.findall(r'[\d,]+(?:円|営業日|プラン)', launch_title + head(launch, 'name="description"') + head(launch, 'property="og:description"') + head(launch, 'name="twitter:description"'))
+    missing = [f for f in launch_figures if f not in launch_flat]
+    check(f'launch-lp: every figure in the title and descriptions is on the page: {missing}', len(launch_figures) >= 14 and not missing)
+    check('launch-lp: the days keep their condition in the description', '揃っていれば最短5営業日' in head(launch, 'name="description"') and '掲載内容と画像素材が揃っている場合の目安です。' in launch.content())
+    for width in [320, 360, 390]:
+        launch.set_viewport_size({'width': width, 'height': 844})
+        launch.wait_for_timeout(200)
+        small = launch.evaluate('() => [...document.querySelectorAll("body *")].filter((e) => { const r = e.getBoundingClientRect(); const cs = getComputedStyle(e); return r.width > 0 && r.height > 0 && cs.visibility !== "hidden" && [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()) && parseFloat(cs.fontSize) < 12; }).map((e) => e.tagName + "." + e.className.toString().split(" ")[0] + ":" + e.textContent.trim().slice(0, 10)).slice(0, 5)')
+        check(f'launch-lp {width}: no text under 12px: {small}', not small)
+        wide = launch.evaluate('() => [...document.querySelectorAll("main h1, main h2, main h3, main p, main li, main article, main .hero-badges span")].filter((n) => { const r = n.getBoundingClientRect(); return r.width > 0 && (r.right > innerWidth + 1 || r.left < -1); }).map((n) => n.tagName + "." + n.className.toString().split(" ")[0] + ":" + n.textContent.trim().slice(0, 10)).slice(0, 5)')
+        check(f'launch-lp {width}: nothing runs past the screen: {wide}', not wide and launch.evaluate('document.documentElement.scrollWidth <= innerWidth + 1'))
+    launch.set_viewport_size({'width': 390, 'height': 844})
+    launch.screenshot(path=str(out / 'launch-lp-mobile.png'), full_page=True)
 
     # Guide: prices and scope are quoted from the mvp page, so a change there must fail here until the guide follows.
     guide_facts = json.loads((root / 'src/lib/corp/guides/mvp-cost-facts.json').read_text(encoding='utf-8'))
@@ -370,6 +400,13 @@ with sync_playwright() as p:
     check('guide 1440: the three plans sit in one table', guide.locator('table.plans thead').evaluate('(e) => e.getBoundingClientRect().height > 20'))
     check('guide 1440: each plan name and price stays on one line', guide.locator('table.plans tbody th, table.plans .price').evaluate_all('(cells) => cells.every((c) => { const r = document.createRange(); r.selectNodeContents(c); return new Set([...r.getClientRects()].map((x) => Math.round(x.top))).size === 1; })'))
     guide.screenshot(path=str(out / 'guide-desktop.png'), full_page=True)
+    wide_mvp = desk.new_page()
+    wide_mvp.goto(base + '/mvp.html', wait_until='networkidle')
+    check('mvp 1440: the consult checks break only between phrases', wide_mvp.locator('.checks .check-part').evaluate_all('(parts) => parts.length === 7 && parts.every((p) => { const r = document.createRange(); r.selectNodeContents(p); return new Set([...r.getClientRects()].map((x) => Math.round(x.top))).size === 1; })'))
+    wide_launch = desk.new_page()
+    wide_launch.goto(base + '/launch-lp.html', wait_until='networkidle')
+    check('launch-lp 1440: the phone sizes do not reach the desktop layout', wide_launch.locator('.plan-card li').first.evaluate('(e) => parseFloat(getComputedStyle(e).fontSize) <= 10') and wide_launch.evaluate('document.documentElement.scrollWidth <= innerWidth + 1'))
+    wide_launch.screenshot(path=str(out / 'launch-lp-desktop.png'), full_page=True)
     desk.close()
     check('guide: the copy is the reviewed manuscript, not the interim draft', not guide_copy.get('draft'))
     browser.close()
