@@ -293,7 +293,7 @@
 			<a href="#faq">FAQ</a>
 		</nav>
 
-		<a class="header-cta" href="#contact"> 導入相談 </a>
+		<a class="header-cta" href="#contact"> 無料で導入相談 </a>
 	</header>
 
 	<main>
@@ -314,7 +314,7 @@
 
 					<p class="hero-lead">初めてでも頼みやすい<br />短納期のLP制作サービス</p>
 
-					<a class="line-button" href="#contact"> 導入相談する </a>
+					<a class="line-button" href="#contact"> 無料で導入相談する </a>
 				</div>
 
 				<div class="hero-visual" aria-label="LP制作のイメージ">
@@ -450,7 +450,7 @@
 
 		<section class="contact-cta" id="contact">
 			<div class="cta-copy">
-				<h2>まずは導入相談してみませんか？</h2>
+				<h2>まずは無料で導入相談してみませんか？</h2>
 				<p>LP制作のプロが、目的に合わせて最適なプランをご提案します。</p>
 			</div>
 
@@ -558,7 +558,7 @@
 					</div>
 				</div>
 
-				<button type="submit" class="submit-btn">導入相談を送信</button>
+				<button type="submit" class="submit-btn">導入相談を送信（無料）</button>
 				<p class="form-note">
 					このサイトは利用状況の把握に Google アナリティクスを使っています。フォームの入力内容は送りません。
 				</p>

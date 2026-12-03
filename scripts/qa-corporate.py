@@ -351,6 +351,12 @@ with sync_playwright() as p:
     check('llms.txt: the Launch LP line says before tax for the plans and the support', len(launch_line) == 1 and '98,000円の3プラン（いずれも税抜）' in launch_line[0] and '月額9,800円（税抜）' in launch_line[0])
     mvp_offer = json.loads(mvp.locator('script[type="application/ld+json"]').first.text_content())['offers']
     check('mvp: the offer is marked before tax', mvp_offer['price'] == mvp_offer['priceSpecification']['price'] == '500000' and mvp_offer['priceSpecification']['valueAddedTaxIncluded'] is False)
+    # Owner, 2026-12-03 (D-192): no startup has ordered an MVP, so the heading no longer says startups choose it. The six reasons stay as they were.
+    check('mvp: the reasons heading makes no claim about who chose it', texts(mvp.locator('#reasons h2')) == ['新規事業の検証に向いている6つの理由'] and '選ばれ' not in mvp_text)
+    check('mvp: the six reasons are unchanged', texts(mvp.locator('#reasons .card h3')) == ['最短7日で方向性が見える', '直接契約・再委託なし', '最初の範囲が明確', 'スクラムで毎週前進', 'AI活用で検証に予算を集中', 'そのまま自走できる引き継ぎ'])
+    # Owner, 2026-12-03 (D-193): the Launch LP consultation is free. Its length, count and format are not confirmed, so the page does not state them.
+    check('launch-lp: the consult buttons and the form heading say it is free', [launch.locator(s).text_content().strip() for s in ['.header-cta', '.hero .line-button', '#contact h2', '#contact .submit-btn']] == ['無料で導入相談', '無料で導入相談する', 'まずは無料で導入相談してみませんか？', '導入相談を送信（無料）'])
+    check('launch-lp: the consultation has no unconfirmed length or format', not [w for w in ['30分', 'Google Meet', 'オンライン相談', '何度でも'] if w in launch_flat])
     small_text = '() => [...document.querySelectorAll("body *")].filter((e) => { const r = e.getBoundingClientRect(); const cs = getComputedStyle(e); return r.width > 0 && r.height > 0 && cs.visibility !== "hidden" && [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()) && parseFloat(cs.fontSize) < 12; }).map((e) => e.tagName + "." + e.className.toString().split(" ")[0] + ":" + e.textContent.trim().slice(0, 10)).slice(0, 5)'
     for width in [320, 360, 390]:
         launch.set_viewport_size({'width': width, 'height': 844})

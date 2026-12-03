@@ -37,7 +37,7 @@
 	<div class="container">
 		<header class="head">
 			<span class="eyebrow">WHY LANESPIRE</span>
-			<h2 id="reasons-heading">スタートアップに選ばれる理由</h2>
+			<h2 id="reasons-heading">新規事業の検証に向いている6つの理由</h2>
 			<p class="lede">
 				大きな開発に踏み切る前に、まず動くものを見せたい。そんな段階に向いています。
 			</p>
