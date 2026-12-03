@@ -146,7 +146,8 @@
 		},
 		{
 			question: '公開後の運用サポートはありますか？',
-			answer: '月額9,800円で公開作業、運用相談、表示確認、月1回までの軽微な修正に対応します。'
+			answer:
+				'月額9,800円（税抜）で公開作業、運用相談、表示確認、月1回までの軽微な修正に対応します。'
 		}
 	];
 
@@ -178,6 +179,12 @@
 						name: 'Light',
 						price: '19800',
 						priceCurrency: 'JPY',
+						priceSpecification: {
+							'@type': 'PriceSpecification',
+							price: '19800',
+							priceCurrency: 'JPY',
+							valueAddedTaxIncluded: false
+						},
 						availability: 'https://schema.org/InStock'
 					},
 					{
@@ -185,6 +192,12 @@
 						name: 'Standard',
 						price: '49800',
 						priceCurrency: 'JPY',
+						priceSpecification: {
+							'@type': 'PriceSpecification',
+							price: '49800',
+							priceCurrency: 'JPY',
+							valueAddedTaxIncluded: false
+						},
 						availability: 'https://schema.org/InStock'
 					},
 					{
@@ -192,6 +205,12 @@
 						name: 'Pro',
 						price: '98000',
 						priceCurrency: 'JPY',
+						priceSpecification: {
+							'@type': 'PriceSpecification',
+							price: '98000',
+							priceCurrency: 'JPY',
+							valueAddedTaxIncluded: false
+						},
 						availability: 'https://schema.org/InStock'
 					},
 					{
@@ -203,6 +222,7 @@
 							'@type': 'UnitPriceSpecification',
 							price: '9800',
 							priceCurrency: 'JPY',
+							valueAddedTaxIncluded: false,
 							billingIncrement: 1,
 							unitText: 'MONTH'
 						},
@@ -223,20 +243,20 @@
 </script>
 
 <svelte:head>
-	<title>LP制作 19,800円〜・最短5営業日で納品｜Launch LP</title>
+	<title>LP制作 19,800円〜（税抜）・最短5営業日で納品｜Launch LP</title>
 	<meta
 		name="description"
-		content="LP制作を Light 19,800円・Standard 49,800円・Pro 98,000円の3プランで。掲載内容と画像素材が揃っていれば最短5営業日で納品します。公開・運用サポートは月額9,800円。"
+		content="LP制作を Light 19,800円・Standard 49,800円・Pro 98,000円の3プランで（いずれも税抜）。掲載内容と画像素材が揃っていれば最短5営業日で納品します。公開・運用サポートは月額9,800円（税抜）。"
 	/>
 	<link rel="canonical" href="https://launch-lp.lanespire.com/" />
 
 	<!-- Open Graph -->
 	<meta property="og:type" content="website" />
 	<meta property="og:site_name" content="Launch LP" />
-	<meta property="og:title" content="LP制作 19,800円〜・最短5営業日で納品｜Launch LP" />
+	<meta property="og:title" content="LP制作 19,800円〜（税抜）・最短5営業日で納品｜Launch LP" />
 	<meta
 		property="og:description"
-		content="LP制作を Light 19,800円・Standard 49,800円・Pro 98,000円の3プランで。最短5営業日で納品、スマホ対応。"
+		content="LP制作を Light 19,800円・Standard 49,800円・Pro 98,000円の3プランで（いずれも税抜）。最短5営業日で納品、スマホ対応。"
 	/>
 	<meta property="og:url" content="https://launch-lp.lanespire.com/" />
 	<meta property="og:image" content="https://launch-lp.lanespire.com/ogp/launch-lp-og.png" />
@@ -246,10 +266,10 @@
 
 	<!-- Twitter Card -->
 	<meta name="twitter:card" content="summary_large_image" />
-	<meta name="twitter:title" content="LP制作 19,800円〜・最短5営業日で納品｜Launch LP" />
+	<meta name="twitter:title" content="LP制作 19,800円〜（税抜）・最短5営業日で納品｜Launch LP" />
 	<meta
 		name="twitter:description"
-		content="LP制作を Light 19,800円・Standard 49,800円・Pro 98,000円の3プランで。最短5営業日で納品、スマホ対応。"
+		content="LP制作を Light 19,800円・Standard 49,800円・Pro 98,000円の3プランで（いずれも税抜）。最短5営業日で納品、スマホ対応。"
 	/>
 	<meta name="twitter:image" content="https://launch-lp.lanespire.com/ogp/launch-lp-og.png" />
 
@@ -352,7 +372,9 @@
 						{/if}
 						<p class="plan-catch">{plan.catch}</p>
 						<h3>{plan.name}</h3>
-						<p class="price"><span>{plan.price}</span>円</p>
+						<p class="price">
+							<span>{plan.price}</span>円<small class="price-tax">（税抜）</small>
+						</p>
 						<ul>
 							{#each plan.items as item}
 								<li>{item}</li>
@@ -371,7 +393,7 @@
 					</p>
 				</div>
 				<div class="support-price">
-					<p><span>+9,800</span>円/月</p>
+					<p><span>+9,800</span>円/月<small class="price-tax">（税抜）</small></p>
 					<ul>
 						{#each supportItems as item}
 							<li>{item}</li>
@@ -470,9 +492,9 @@
 						<label for="plan">検討プラン</label>
 						<select id="plan" name="plan">
 							<option value="">選択してください</option>
-							<option value="Light">Light（19,800円）</option>
-							<option value="Standard">Standard（49,800円）</option>
-							<option value="Pro">Pro（98,000円）</option>
+							<option value="Light">Light（19,800円・税抜）</option>
+							<option value="Standard">Standard（49,800円・税抜）</option>
+							<option value="Pro">Pro（98,000円・税抜）</option>
 							<option value="未定">未定 / 相談したい</option>
 						</select>
 					</div>
@@ -1033,6 +1055,15 @@
 	.price span {
 		font-size: 28px;
 		line-height: 1;
+	}
+
+	/* Every price is before tax (owner, 2026-12-03, D-184). */
+	.price-tax {
+		color: #4a5563;
+		font-size: 13px;
+		font-weight: 800;
+		letter-spacing: 0;
+		white-space: nowrap;
 	}
 
 	.plan-card li {

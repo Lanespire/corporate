@@ -330,13 +330,27 @@ with sync_playwright() as p:
     launch = lp.new_page()
     launch.goto(base + '/launch-lp.html', wait_until='networkidle')
     launch_flat = re.sub(r'\s+', '', launch.evaluate(body_text))
-    launch_title = 'LP制作 19,800円〜・最短5営業日で納品｜Launch LP'
+    launch_title = 'LP制作 19,800円〜（税抜）・最短5営業日で納品｜Launch LP'
     check('launch-lp: the LP itself is loaded', launch.locator('h1').count() == 1 and launch.locator('form[name="launch-lp-contact"]').count() == 1)
     check('launch-lp: title carries the page price and days', launch.title() == head(launch, 'property="og:title"') == head(launch, 'name="twitter:title"') == launch_title)
     launch_figures = re.findall(r'[\d,]+(?:円|営業日|プラン)', launch_title + head(launch, 'name="description"') + head(launch, 'property="og:description"') + head(launch, 'name="twitter:description"'))
     missing = [f for f in launch_figures if f not in launch_flat]
     check(f'launch-lp: every figure in the title and descriptions is on the page: {missing}', len(launch_figures) >= 14 and not missing)
     check('launch-lp: the days keep their condition in the description', '揃っていれば最短5営業日' in head(launch, 'name="description"') and '掲載内容と画像素材が揃っている場合の目安です。' in launch.content())
+    # Owner, 2026-12-03 (D-184): the four Launch LP prices are before tax, written the way the mvp prices are.
+    check('launch-lp: each plan price and the support price say before tax', texts(launch.locator('.plan-card .price .price-tax')) == ['（税抜）'] * 3 and texts(launch.locator('.support-price > p .price-tax')) == ['（税抜）'])
+    untaxed_yen = [m.group(0) for m in re.finditer(r'[\d,]+円(?:/月)?', launch_flat) if not launch_flat[m.end():].startswith(('（税抜）', '・税抜'))]
+    check(f'launch-lp: every price on the page says before tax: {untaxed_yen}', len(re.findall(r'[\d,]+円', launch_flat)) == 8 and not untaxed_yen)
+    untaxed_launch_head = [m.get_attribute('content') for m in launch.locator('head meta[content*="円"]').all() if '税抜' not in m.get_attribute('content')]
+    check(f'launch-lp: every price in the head says before tax: {untaxed_launch_head}', not untaxed_launch_head and head(launch, 'name="description"').count('税抜') == 2)
+    check('launch-lp: the plan choices in the form say before tax and keep their values', [(o.get_attribute('value'), o.text_content().strip()) for o in launch.locator('form[name="launch-lp-contact"] #plan option').all()] == [('', '選択してください'), ('Light', 'Light（19,800円・税抜）'), ('Standard', 'Standard（49,800円・税抜）'), ('Pro', 'Pro（98,000円・税抜）'), ('未定', '未定 / 相談したい')])
+    launch_ld = json.loads(launch.locator('script[type="application/ld+json"]').first.text_content())['@graph']
+    check('launch-lp: the four offers are marked before tax', [(o['price'], o['priceSpecification']['price'], o['priceSpecification']['valueAddedTaxIncluded']) for o in launch_ld[0]['offers']] == [('19800', '19800', False), ('49800', '49800', False), ('98000', '98000', False), ('9800', '9800', False)])
+    check('launch-lp: the support answer says before tax on the page and in the FAQ data', '月額9,800円（税抜）で公開作業' in launch_flat and [q['acceptedAnswer']['text'] for q in launch_ld[1]['mainEntity'] if '9,800円' in q['acceptedAnswer']['text']] == ['月額9,800円（税抜）で公開作業、運用相談、表示確認、月1回までの軽微な修正に対応します。'])
+    launch_line = [line for line in llms.splitlines() if 'https://launch-lp.lanespire.com/' in line]
+    check('llms.txt: the Launch LP line says before tax for the plans and the support', len(launch_line) == 1 and '98,000円の3プラン（いずれも税抜）' in launch_line[0] and '月額9,800円（税抜）' in launch_line[0])
+    mvp_offer = json.loads(mvp.locator('script[type="application/ld+json"]').first.text_content())['offers']
+    check('mvp: the offer is marked before tax', mvp_offer['price'] == mvp_offer['priceSpecification']['price'] == '500000' and mvp_offer['priceSpecification']['valueAddedTaxIncluded'] is False)
     small_text = '() => [...document.querySelectorAll("body *")].filter((e) => { const r = e.getBoundingClientRect(); const cs = getComputedStyle(e); return r.width > 0 && r.height > 0 && cs.visibility !== "hidden" && [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()) && parseFloat(cs.fontSize) < 12; }).map((e) => e.tagName + "." + e.className.toString().split(" ")[0] + ":" + e.textContent.trim().slice(0, 10)).slice(0, 5)'
     for width in [320, 360, 390]:
         launch.set_viewport_size({'width': width, 'height': 844})

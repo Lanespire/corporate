@@ -65,6 +65,12 @@
 				"name": "MVP検証 Lite",
 				"price": "500000",
 				"priceCurrency": "JPY",
+				"priceSpecification": {
+					"@type": "PriceSpecification",
+					"price": "500000",
+					"priceCurrency": "JPY",
+					"valueAddedTaxIncluded": false
+				},
 				"availability": "https://schema.org/InStock",
 				"url": "https://mvp.lanespire.com/"
 			}
