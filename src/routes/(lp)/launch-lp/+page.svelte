@@ -364,7 +364,7 @@
 		<section class="examples" id="examples">
 			<div class="section-heading">
 				<p>制作例</p>
-				<h2>自社サービスのために制作したLP</h2>
+				<h2><span>自社サービスのために</span><span>制作したLP</span></h2>
 			</div>
 
 			<ul class="example-grid">
@@ -990,6 +990,11 @@
 	.examples {
 		background: #fff;
 		padding: 30px 24px 36px;
+	}
+
+	/* On narrow screens the heading breaks between the two phrases, not inside one. */
+	.examples .section-heading h2 span {
+		display: inline-block;
 	}
 
 	.example-grid {

@@ -389,6 +389,7 @@ with sync_playwright() as p:
         launch.wait_for_timeout(200)
         spilled = launch.evaluate(inside, '#examples .example-card')
         check(f'launch-lp {width}: four examples sit two by two with their text inside: {spilled}', not spilled and launch.evaluate(columns_of, '#examples .example-grid > li') == 2 and launch.evaluate(rows, '#examples .example-grid > li') == 2)
+        check(f'launch-lp {width}: the examples heading breaks only between its two phrases', launch.locator('#examples h2 span').evaluate_all('(parts) => parts.length === 2 && parts.every((p) => { const r = document.createRange(); r.selectNodeContents(p); return new Set([...r.getClientRects()].map((x) => Math.round(x.top))).size === 1; })'))
         spilled = mvp.evaluate(inside, '#examples .owned-card, #examples .case-card')
         check(f'mvp {width}: the examples keep their text inside and the page does not scroll sideways: {spilled}', not spilled and mvp.evaluate('document.documentElement.scrollWidth <= innerWidth + 1'))
     mvp.set_viewport_size({'width': 390, 'height': 844})
