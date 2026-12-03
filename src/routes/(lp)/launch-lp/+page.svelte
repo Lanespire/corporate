@@ -929,9 +929,9 @@
 	}
 
 	.benefit-card p {
-		font-size: 10px;
+		font-size: 13px;
 		font-weight: 700;
-		line-height: 1.5;
+		line-height: 1.55;
 	}
 
 	.pricing {
@@ -993,14 +993,15 @@
 		background: var(--blue-dark);
 		border-radius: 6px 6px 0 0;
 		color: #fff;
-		font-size: 11px;
+		font-size: 13px;
 		font-weight: 900;
 		left: -3px;
-		padding: 5px 16px;
+		line-height: 1.4;
+		padding: 4px 16px;
 		position: absolute;
 		right: -3px;
 		text-align: center;
-		top: -25px;
+		top: -26px;
 	}
 
 	.plan-catch {
@@ -1035,16 +1036,16 @@
 	}
 
 	.plan-card li {
-		font-size: 10px;
+		font-size: 13px;
 		font-weight: 800;
-		line-height: 1.35;
+		line-height: 1.4;
 		padding-left: 24px;
 	}
 
 	.plan-card li::before {
-		height: 15px;
-		top: 3px;
-		width: 15px;
+		height: 16px;
+		top: 1px;
+		width: 16px;
 	}
 
 	.support-option {
@@ -1088,7 +1089,7 @@
 		align-items: baseline;
 		color: var(--blue-dark);
 		display: flex;
-		font-size: 10px;
+		font-size: 13px;
 		font-weight: 900;
 		gap: 2px;
 		margin-bottom: 0;
@@ -1108,19 +1109,19 @@
 	}
 
 	.support-price li {
-		font-size: 8px;
+		font-size: 13px;
 		line-height: 1.35;
-		padding-left: 17px;
+		padding-left: 22px;
 		white-space: nowrap;
 	}
 
 	.support-price li::before {
-		font-size: 8px;
-		height: 13px;
+		font-size: 10px;
+		height: 16px;
 		line-height: 1;
 		top: 50%;
 		transform: translateY(-50%);
-		width: 13px;
+		width: 16px;
 	}
 
 	.support-price li:nth-child(n + 2) {
@@ -1192,15 +1193,16 @@
 	}
 
 	.flow-grid h3 {
-		font-size: 11px;
+		font-size: 14px;
 		font-weight: 900;
 		margin-bottom: 3px;
 	}
 
 	.flow-grid p {
-		font-size: 7px;
+		font-size: 12px;
 		font-weight: 700;
 		line-height: 1.6;
+		text-wrap: balance;
 	}
 
 	.faq {
@@ -1609,7 +1611,7 @@
 
 		.support-price li {
 			display: block;
-			font-size: 12px;
+			font-size: 14px;
 			white-space: normal;
 		}
 

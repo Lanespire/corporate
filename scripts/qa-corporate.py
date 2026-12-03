@@ -337,10 +337,11 @@ with sync_playwright() as p:
     missing = [f for f in launch_figures if f not in launch_flat]
     check(f'launch-lp: every figure in the title and descriptions is on the page: {missing}', len(launch_figures) >= 14 and not missing)
     check('launch-lp: the days keep their condition in the description', '揃っていれば最短5営業日' in head(launch, 'name="description"') and '掲載内容と画像素材が揃っている場合の目安です。' in launch.content())
+    small_text = '() => [...document.querySelectorAll("body *")].filter((e) => { const r = e.getBoundingClientRect(); const cs = getComputedStyle(e); return r.width > 0 && r.height > 0 && cs.visibility !== "hidden" && [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()) && parseFloat(cs.fontSize) < 12; }).map((e) => e.tagName + "." + e.className.toString().split(" ")[0] + ":" + e.textContent.trim().slice(0, 10)).slice(0, 5)'
     for width in [320, 360, 390]:
         launch.set_viewport_size({'width': width, 'height': 844})
         launch.wait_for_timeout(200)
-        small = launch.evaluate('() => [...document.querySelectorAll("body *")].filter((e) => { const r = e.getBoundingClientRect(); const cs = getComputedStyle(e); return r.width > 0 && r.height > 0 && cs.visibility !== "hidden" && [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()) && parseFloat(cs.fontSize) < 12; }).map((e) => e.tagName + "." + e.className.toString().split(" ")[0] + ":" + e.textContent.trim().slice(0, 10)).slice(0, 5)')
+        small = launch.evaluate(small_text)
         check(f'launch-lp {width}: no text under 12px: {small}', not small)
         wide = launch.evaluate('() => [...document.querySelectorAll("main h1, main h2, main h3, main p, main li, main article, main .hero-badges span")].filter((n) => { const r = n.getBoundingClientRect(); return r.width > 0 && (r.right > innerWidth + 1 || r.left < -1); }).map((n) => n.tagName + "." + n.className.toString().split(" ")[0] + ":" + n.textContent.trim().slice(0, 10)).slice(0, 5)')
         check(f'launch-lp {width}: nothing runs past the screen: {wide}', not wide and launch.evaluate('document.documentElement.scrollWidth <= innerWidth + 1'))
@@ -405,7 +406,15 @@ with sync_playwright() as p:
     check('mvp 1440: the consult checks break only between phrases', wide_mvp.locator('.checks .check-part').evaluate_all('(parts) => parts.length === 7 && parts.every((p) => { const r = document.createRange(); r.selectNodeContents(p); return new Set([...r.getClientRects()].map((x) => Math.round(x.top))).size === 1; })'))
     wide_launch = desk.new_page()
     wide_launch.goto(base + '/launch-lp.html', wait_until='networkidle')
-    check('launch-lp 1440: the phone sizes do not reach the desktop layout', wide_launch.locator('.plan-card li').first.evaluate('(e) => parseFloat(getComputedStyle(e).fontSize) <= 10') and wide_launch.evaluate('document.documentElement.scrollWidth <= innerWidth + 1'))
+    for width in [821, 1024, 1440]:
+        wide_launch.set_viewport_size({'width': width, 'height': 900})
+        wide_launch.wait_for_timeout(200)
+        small = wide_launch.evaluate(small_text)
+        check(f'launch-lp {width}: no text under 12px: {small}', not small)
+        columns = wide_launch.evaluate('() => [".benefit-card", ".plan-card", ".flow-grid article"].map((s) => new Set([...document.querySelectorAll(s)].map((e) => Math.round(e.getBoundingClientRect().left))).size)')
+        check(f'launch-lp {width}: three points, three plans and five steps each stay side by side: {columns}', columns == [3, 3, 5])
+        spilled = wide_launch.evaluate('() => [...document.querySelectorAll(".benefit-card p, .plan-card li, .flow-grid h3, .flow-grid p, .support-option h3, .support-price > p, .support-price li")].filter((e) => { const r = e.getBoundingClientRect(); if (!r.width) return false; const c = e.closest("article, .support-option").getBoundingClientRect(); return r.right > c.right + 1 || r.left < c.left - 1 || r.bottom > c.bottom + 1 || e.scrollWidth > e.clientWidth + 1; }).map((e) => e.textContent.trim().slice(0, 10)).slice(0, 5)')
+        check(f'launch-lp {width}: card text stays inside its card: {spilled}', not spilled and wide_launch.evaluate('document.documentElement.scrollWidth <= innerWidth + 1'))
     wide_launch.screenshot(path=str(out / 'launch-lp-desktop.png'), full_page=True)
     desk.close()
     check('guide: the copy is the reviewed manuscript, not the interim draft', not guide_copy.get('draft'))
