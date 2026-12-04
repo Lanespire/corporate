@@ -185,7 +185,7 @@ with sync_playwright() as p:
             route.continue_()
 
     page.route(base + '/', post_route)
-    page.evaluate("window.__leads = []; window.addEventListener('lanespire:lead', (e) => window.__leads.push(e.detail && e.detail.form))")
+    page.evaluate("window.__leads = []; window.__traps = []; window.addEventListener('lanespire:lead', (e) => { window.__leads.push(e.detail && e.detail.form); window.__traps.push(e.detail && e.detail.trap); })")
     page.locator('#services .link').first.click()
     form = page.locator('#contact-form')
     check('service link preselects the subject', form.locator('[name="subject"]').input_value() == 'AI導入・活用支援')
@@ -216,6 +216,18 @@ with sync_playwright() as p:
     check('successful submission clears form', form.locator('[name="message"]').input_value() == '')
     check('success feedback shown', '受け付けました' in page.locator('#form-status').inner_text())
     check('successful submission fires one lead event for GA4', page.evaluate('window.__leads') == ['contact'])
+    check('a normal submission is not marked as a honeypot hit', page.evaluate('window.__traps') == [False])
+    # Netlify rejects a submission whose honeypot is filled, so the page marks it and GA4 keeps it out of generate_lead.
+    form.locator('[name="bot-field"]').evaluate('(e) => { e.value = "filled by a bot"; }')
+    form.locator('[name="name"]').fill('動作確認担当')
+    form.locator('[name="email"]').fill('qa@example.com')
+    form.locator('[name="subject"]').select_option('Web・SaaS開発')
+    form.locator('[name="message"]').fill('テスト用（外部送信しません）')
+    form.locator('[type="submit"]').click()
+    page.locator('#send-contact').click()
+    page.wait_for_function('!document.querySelector("#contact-dialog").open')
+    check('a submission with the honeypot filled is still posted and is marked for GA4', len(posts) == 3 and posts[-1].get('bot-field') == ['filled by a bot'] and page.evaluate('window.__traps') == [False, True])
+    form.locator('[name="bot-field"]').evaluate('(e) => { e.value = ""; }')
     page.locator('.footer button').click()
     check('privacy dialog opens', page.locator('#privacy-dialog').evaluate('(e) => e.open'))
     privacy = page.locator('#privacy-dialog').inner_text()
@@ -311,6 +323,9 @@ with sync_playwright() as p:
     check('mvp: the three replacements appear once each', all(mvp_text.count(new) == 1 for new in ['オンライン相談はGoogle Meet対応', '要件が固まっていなくても相談可', 'AI活用で検証に予算を集中']))
     check('mvp: the NDA line and the card body stay', mvp_text.count('NDA締結も初回相談時に対応可') == 1 and mvp_text.count('同じ予算を検証に必要な部分へ集中させます') == 1)
     check('mvp 390: no page overflow', mvp.evaluate('document.documentElement.scrollWidth <= innerWidth + 1'))
+    menu = mvp.evaluate('() => [...document.querySelectorAll(".mvp-header__nav a, .footer nav a")].map((a) => [a.textContent.trim(), (a.getAttribute("href").match(/#.*$/) || [""])[0]])')
+    lost = [item for item in menu if item[1] and mvp.locator(item[1]).count() != 1]
+    check(f'mvp: no menu item is called FAQ and each one lands on a section of the page: {lost}', len(menu) >= 9 and not lost and all('FAQ' not in label for label, _ in menu) and menu.count(['早く始められる理由', '#start-small']) == 2 and '早く始められる' in mvp.locator('#start-small h2').inner_text())
     check('mvp: the footer links to the guide once', [a.text_content().strip() for a in mvp.locator('a[href="https://lanespire.com/guides/mvp-development-cost"]').all()] == ['MVP開発の費用と期間'])
     # Owner, 2026-12-02 (D-173): every price is before tax and the 7 days count from the kickoff. The payment step 契約時 is a payment term and stays.
     check('mvp: each plan and add-on price says before tax', mvp.locator('.plan-tier .plan-tier__tax').count() == 3 and mvp.locator('.addon-card .addon-card__tax').count() == 9 and set(texts(mvp.locator('.plan-tier__tax, .addon-card__tax'))) == {'（税抜）'})
@@ -329,6 +344,27 @@ with sync_playwright() as p:
     check(f'mvp: every price in the head says before tax: {untaxed_head}', not untaxed_head)
     launch = lp.new_page()
     launch.goto(base + '/launch-lp.html', wait_until='networkidle')
+    # GA4 wiring, run with the production host name and the Google hosts blocked: nothing leaves this page.
+    wired = lp.new_page()
+    wired.route(re.compile(r'googletagmanager\.com|google-analytics\.com'), lambda route: route.abort())
+    wired.goto(base + '/launch-lp.html', wait_until='networkidle')
+    sent = wired.evaluate('''async () => {
+        const source = await (await fetch('/analytics.js')).text();
+        new Function('location', source)({ hostname: 'launch-lp.lanespire.com' });
+        const clock = (seconds) => { performance.now = () => seconds * 1000; };
+        const fire = (detail) => window.dispatchEvent(new CustomEvent('lanespire:lead', { detail }));
+        clock(12); fire({ form: 'contact', trap: false });
+        clock(45); fire({ form: 'contact', trap: true });
+        clock(90); fire({ form: 'mvp-contact' });
+        const form = document.querySelector('form[name="launch-lp-contact"]');
+        clock(200); form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+        form.elements.namedItem('bot-field').value = 'filled by a bot';
+        form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+        return [...window.dataLayer].map((a) => [...a]).filter((a) => a[0] === 'event').map((a) => [a[1], a[2].form_name, a[2].lead_time, Object.keys(a[2]).sort().join()]);
+    }''')
+    keys = 'form_name,lead_time,transport_type'
+    check(f'GA4: a filled honeypot is sent as lead_honeypot, not generate_lead, and each carries only the form name and the time since load: {sent}', sent == [['generate_lead', 'contact', 'under_30s', keys], ['lead_honeypot', 'contact', '30_59s', keys], ['generate_lead', 'mvp-contact', '60_179s', keys], ['generate_lead', 'launch-lp-contact', '180s_plus', keys], ['lead_honeypot', 'launch-lp-contact', '180s_plus', keys]])
+    wired.close()
     launch_flat = re.sub(r'\s+', '', launch.evaluate(body_text))
     launch_title = 'LP制作 19,800円〜（税抜）・最短5営業日で納品｜Launch LP'
     check('launch-lp: the LP itself is loaded', launch.locator('h1').count() == 1 and launch.locator('form[name="launch-lp-contact"]').count() == 1)
@@ -480,6 +516,11 @@ with sync_playwright() as p:
     wide_mvp.goto(base + '/mvp.html', wait_until='networkidle')
     check('mvp 1440: the consult checks break only between phrases', wide_mvp.locator('.checks .check-part').evaluate_all('(parts) => parts.length === 7 && parts.every((p) => { const r = document.createRange(); r.selectNodeContents(p); return new Set([...r.getClientRects()].map((x) => Math.round(x.top))).size === 1; })'))
     check('mvp 1440: four services and four cases each sit in one row', [wide_mvp.evaluate(rows, s) for s in ['#examples .owned > li', '#examples .cases > li']] == [1, 1] and not wide_mvp.evaluate(inside, '#examples .owned-card, #examples .case-card'))
+    for width in [1041, 1280, 1440]:
+        wide_mvp.set_viewport_size({'width': width, 'height': 900})
+        wide_mvp.wait_for_timeout(200)
+        wrapped = wide_mvp.evaluate('() => { const one = (e) => { const r = document.createRange(); r.selectNodeContents(e); return new Set([...r.getClientRects()].map((x) => Math.round(x.top))).size <= 1; }; const inner = document.querySelector(".mvp-header__inner").getBoundingClientRect(); return [...document.querySelectorAll(".mvp-header__name, .mvp-header__service, .mvp-header__nav a, .mvp-header__contact span")].filter((e) => { const r = e.getBoundingClientRect(); return r.width > 0 && (!one(e) || r.right > inner.right + 1 || r.left < inner.left - 1); }).map((e) => e.textContent.trim()); }')
+        check(f'mvp {width}: the header menu stays on one line inside the header: {wrapped}', not wrapped and wide_mvp.locator('.mvp-header__nav a').count() == 4 and wide_mvp.evaluate(rows, '.mvp-header__nav a') == 1 and wide_mvp.evaluate('document.documentElement.scrollWidth <= innerWidth + 1'))
     wide_mvp.screenshot(path=str(out / 'mvp-desktop.png'), full_page=True)
     wide_launch = desk.new_page()
     wide_launch.goto(base + '/launch-lp.html', wait_until='networkidle')

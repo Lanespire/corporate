@@ -13,7 +13,7 @@
 		{ label: '特徴', href: '#services' },
 		{ label: 'パッケージ内容', href: '#services' },
 		{ label: '開発の進め方', href: '#process' },
-		{ label: 'FAQ', href: '#faq' }
+		{ label: '早く始められる理由', href: '#start-small' }
 	];
 
 	let menuOpen = false;
