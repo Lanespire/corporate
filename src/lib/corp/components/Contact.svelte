@@ -58,6 +58,7 @@
 
 	async function send() {
 		if (sending || !submission) return;
+		const trap = Boolean(submission.get('bot-field'));
 		sending = true;
 		sendState = 'sending';
 		sendMessage = 'お問い合わせを送信しています。';
@@ -71,7 +72,7 @@
 				signal: controller.signal
 			});
 			if (!response.ok) throw new Error(`HTTP ${response.status}`);
-			window.dispatchEvent(new CustomEvent('lanespire:lead', { detail: { form: 'contact' } }));
+			window.dispatchEvent(new CustomEvent('lanespire:lead', { detail: { form: 'contact', trap } }));
 			submission = null;
 			fields = { ...empty };
 			contactSubject.set('');
