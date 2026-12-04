@@ -3,7 +3,7 @@
 		{ label: 'パッケージ', href: '#services' },
 		{ label: '開発の進め方', href: '#process' },
 		{ label: '対応領域', href: '#areas' },
-		{ label: '早く始められる理由', href: '#start-small' },
+		{ label: '早さの理由', href: '#start-small' },
 		{ label: 'お問い合わせ', href: '#cta' }
 	];
 </script>

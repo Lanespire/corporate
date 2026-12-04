@@ -325,7 +325,8 @@ with sync_playwright() as p:
     check('mvp 390: no page overflow', mvp.evaluate('document.documentElement.scrollWidth <= innerWidth + 1'))
     menu = mvp.evaluate('() => [...document.querySelectorAll(".mvp-header__nav a, .footer nav a")].map((a) => [a.textContent.trim(), (a.getAttribute("href").match(/#.*$/) || [""])[0]])')
     lost = [item for item in menu if item[1] and mvp.locator(item[1]).count() != 1]
-    check(f'mvp: no menu item is called FAQ and each one lands on a section of the page: {lost}', len(menu) >= 9 and not lost and all('FAQ' not in label for label, _ in menu) and menu.count(['早く始められる理由', '#start-small']) == 2 and '早く始められる' in mvp.locator('#start-small h2').inner_text())
+    check(f'mvp: no menu item is called FAQ and each one lands on a section of the page: {lost}', len(menu) >= 9 and not lost and all('FAQ' not in label for label, _ in menu) and menu.count(['早さの理由', '#start-small']) == 2 and '早く始められる' in mvp.locator('#start-small h2').inner_text())
+    check(f'mvp: the four header items go to four different sections: {menu[:4]}', menu[:4] == [['特徴', '#reasons'], ['パッケージ内容', '#services'], ['開発の進め方', '#process'], ['早さの理由', '#start-small']])
     check('mvp: the footer links to the guide once', [a.text_content().strip() for a in mvp.locator('a[href="https://lanespire.com/guides/mvp-development-cost"]').all()] == ['MVP開発の費用と期間'])
     # Owner, 2026-12-02 (D-173): every price is before tax and the 7 days count from the kickoff. The payment step 契約時 is a payment term and stays.
     check('mvp: each plan and add-on price says before tax', mvp.locator('.plan-tier .plan-tier__tax').count() == 3 and mvp.locator('.addon-card .addon-card__tax').count() == 9 and set(texts(mvp.locator('.plan-tier__tax, .addon-card__tax'))) == {'（税抜）'})
@@ -521,6 +522,9 @@ with sync_playwright() as p:
         wide_mvp.wait_for_timeout(200)
         wrapped = wide_mvp.evaluate('() => { const one = (e) => { const r = document.createRange(); r.selectNodeContents(e); return new Set([...r.getClientRects()].map((x) => Math.round(x.top))).size <= 1; }; const inner = document.querySelector(".mvp-header__inner").getBoundingClientRect(); return [...document.querySelectorAll(".mvp-header__name, .mvp-header__service, .mvp-header__nav a, .mvp-header__contact span")].filter((e) => { const r = e.getBoundingClientRect(); return r.width > 0 && (!one(e) || r.right > inner.right + 1 || r.left < inner.left - 1); }).map((e) => e.textContent.trim()); }')
         check(f'mvp {width}: the header menu stays on one line inside the header: {wrapped}', not wrapped and wide_mvp.locator('.mvp-header__nav a').count() == 4 and wide_mvp.evaluate(rows, '.mvp-header__nav a') == 1 and wide_mvp.evaluate('document.documentElement.scrollWidth <= innerWidth + 1'))
+    covered = wide_mvp.evaluate("(ids) => ids.filter((id) => { const target = document.getElementById(id); target.scrollIntoView({ behavior: 'instant', block: 'start' }); return target.querySelector('h2').getBoundingClientRect().top < document.querySelector('.mvp-header').getBoundingClientRect().bottom - 1; })", ['reasons', 'services', 'process', 'start-small'])
+    check(f'mvp 1440: a jump from the menu stops with the heading below the header: {covered}', not covered)
+    wide_mvp.evaluate('window.scrollTo(0, 0)')
     wide_mvp.screenshot(path=str(out / 'mvp-desktop.png'), full_page=True)
     wide_launch = desk.new_page()
     wide_launch.goto(base + '/launch-lp.html', wait_until='networkidle')
