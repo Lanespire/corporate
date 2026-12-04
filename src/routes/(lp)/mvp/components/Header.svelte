@@ -12,8 +12,7 @@
 	const navItems: NavItem[] = [
 		{ label: '特徴', href: '#reasons' },
 		{ label: 'パッケージ内容', href: '#services' },
-		{ label: '開発の進め方', href: '#process' },
-		{ label: '早さの理由', href: '#start-small' }
+		{ label: '開発の進め方', href: '#process' }
 	];
 
 	let menuOpen = false;
