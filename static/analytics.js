@@ -13,12 +13,29 @@
 	script.async = true;
 	script.src = `https://www.googletagmanager.com/gtag/js?id=${id}`;
 	document.head.appendChild(script);
-	const lead = (form) =>
-		window.gtag('event', 'generate_lead', { form_name: form, transport_type: 'beacon' });
-	window.addEventListener('lanespire:lead', (event) => lead(String(event.detail?.form || '')));
+	const sinceLoad = () => {
+		const seconds = performance.now() / 1000;
+		if (seconds < 30) return 'under_30s';
+		if (seconds < 60) return '30_59s';
+		return seconds < 180 ? '60_179s' : '180s_plus';
+	};
+	// Netlify rejects a submission whose honeypot is filled, so it is not counted as a lead.
+	const lead = (form, trap) =>
+		window.gtag('event', trap ? 'lead_honeypot' : 'generate_lead', {
+			form_name: form,
+			lead_time: sinceLoad(),
+			transport_type: 'beacon'
+		});
+	window.addEventListener('lanespire:lead', (event) =>
+		lead(String(event.detail?.form || ''), event.detail?.trap === true)
+	);
+	document.addEventListener('click', (event) => {
+		const link = event.target instanceof Element ? event.target.closest('a[data-cta]') : null;
+		if (link) window.gtag('event', 'cta_click', { cta_name: link.dataset.cta, transport_type: 'beacon' });
+	});
 	document.addEventListener('submit', (event) => {
 		const form = event.target;
 		if (form instanceof HTMLFormElement && form.dataset.leadOnSubmit && !event.defaultPrevented)
-			lead(form.dataset.leadOnSubmit);
+			lead(form.dataset.leadOnSubmit, Boolean(form.elements.namedItem('bot-field')?.value));
 	});
 })();

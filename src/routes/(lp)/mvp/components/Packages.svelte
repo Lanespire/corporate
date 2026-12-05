@@ -219,7 +219,7 @@
 	const approach: string[] = [
 		'最初に「見せたい体験」と「今は作らない機能」を決める',
 		'LP・認証・簡易管理画面・DBをワンチームでワンストップ担当',
-		'契約から最短7日で初回デモ、公開版は要件に応じて2〜4週間',
+		'条件が合えばキックオフから最短7日で初回デモ、公開版は要件に応じて2〜4週間',
 		'Next.js／Supabase／Vercelの標準スタックで、移管・内製化も容易',
 		'機能追加はStandard以上、または追加オプションとして設計可能',
 		'運用保守は月額契約に切り替えて継続支援可能'
@@ -291,7 +291,7 @@
 				</div>
 				<p class="hero-card__price-note">税抜・初回検証向けパッケージ</p>
 				<p class="hero-card__duration">
-					契約から最短7日で初回デモ。反応を見て、β版・公開版へ広げます。
+					条件が合えば、キックオフから最短7日で初回デモ。反応を見て、β版・公開版へ広げます。
 				</p>
 			</div>
 
@@ -382,7 +382,9 @@
 					<li class:plan-tier--recommended={plan.recommended} class="plan-tier">
 						<p class="plan-tier__label">{plan.label}</p>
 						<h4 class="plan-tier__name">{plan.name}</h4>
-						<p class="plan-tier__price">{plan.price}</p>
+						<p class="plan-tier__price">
+							{plan.price}<span class="plan-tier__tax">（税抜）</span>
+						</p>
 						<p class="plan-tier__description">{plan.description}</p>
 						<ul class="plan-tier__items">
 							{#each plan.items as item}
@@ -463,7 +465,9 @@
 							<p class="addon-card__title">{addon.title}</p>
 							<p class="addon-card__detail">{addon.detail}</p>
 						</div>
-						<p class="addon-card__price">{addon.price}</p>
+						<p class="addon-card__price">
+							{addon.price}<span class="addon-card__tax">（税抜）</span>
+						</p>
 					</li>
 				{/each}
 			</ul>
@@ -1385,6 +1389,24 @@
 		letter-spacing: var(--mvp-ls-tight);
 		white-space: nowrap;
 		text-align: right;
+	}
+
+	/* Every price is before tax (owner, 2026-12-02, D-173). */
+	.plan-tier__tax,
+	.addon-card__tax {
+		font-size: 0.8125rem;
+		font-weight: var(--mvp-fw-bold);
+		letter-spacing: 0;
+		color: var(--mvp-text-muted);
+		white-space: nowrap;
+	}
+
+	.plan-tier__tax {
+		margin-left: 0.25em;
+	}
+
+	.addon-card__tax {
+		display: block;
 	}
 
 	.addons__footnote {

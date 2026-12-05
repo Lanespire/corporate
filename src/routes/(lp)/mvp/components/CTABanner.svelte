@@ -1,10 +1,11 @@
 <script lang="ts">
 	import { SvelteURLSearchParams } from 'svelte/reactivity';
 
+	// Each line breaks only between these parts.
 	const checks = [
-		'オンライン相談はGoogle Meet対応',
-		'要件が固まっていなくても相談可',
-		'NDA締結も初回相談時に対応可'
+		['オンライン相談は', 'Google Meet対応'],
+		['要件が固まっていなくても', '相談可'],
+		['NDA締結も', '初回相談時に', '対応可']
 	];
 
 	let form = { name: '', email: '', company: '', message: '' };
@@ -128,7 +129,9 @@
 								stroke-linejoin="round"><path d="M5 12l5 5L20 7" /></svg
 							>
 						</span>
-						<span>{item}</span>
+						<span
+							>{#each item as part (part)}<span class="check-part">{part}</span>{/each}</span
+						>
 					</li>
 				{/each}
 			</ul>
@@ -468,6 +471,11 @@
 		gap: var(--mvp-space-3);
 		font-size: var(--mvp-fs-body);
 		font-weight: var(--mvp-fw-medium);
+	}
+
+	.check-part {
+		display: inline-block;
+		white-space: nowrap;
 	}
 
 	.tick {

@@ -10,10 +10,9 @@
 	};
 
 	const navItems: NavItem[] = [
-		{ label: '特徴', href: '#services' },
+		{ label: '特徴', href: '#reasons' },
 		{ label: 'パッケージ内容', href: '#services' },
-		{ label: '開発の進め方', href: '#process' },
-		{ label: 'FAQ', href: '#faq' }
+		{ label: '開発の進め方', href: '#process' }
 	];
 
 	let menuOpen = false;

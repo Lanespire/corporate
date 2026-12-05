@@ -4,12 +4,14 @@
 	import problemImage from '$lib/assets/images/launch_lp_ref_problem.png?enhanced';
 	import BadgeJapaneseYen from 'lucide-svelte/icons/badge-japanese-yen';
 	import ClipboardList from 'lucide-svelte/icons/clipboard-list';
+	import ExternalLink from 'lucide-svelte/icons/external-link';
 	import LayoutTemplate from 'lucide-svelte/icons/layout-template';
 	import MessageCircle from 'lucide-svelte/icons/message-circle';
 	import MonitorCog from 'lucide-svelte/icons/monitor-cog';
 	import PackageCheck from 'lucide-svelte/icons/package-check';
 	import Smartphone from 'lucide-svelte/icons/smartphone';
 	import Timer from 'lucide-svelte/icons/timer';
+	import { ownedExamples } from '$lib/lp/examples';
 
 	type Plan = {
 		name: string;
@@ -146,7 +148,8 @@
 		},
 		{
 			question: '公開後の運用サポートはありますか？',
-			answer: '月額9,800円で公開作業、運用相談、表示確認、月1回までの軽微な修正に対応します。'
+			answer:
+				'月額9,800円（税抜）で公開作業、運用相談、表示確認、月1回までの軽微な修正に対応します。'
 		}
 	];
 
@@ -178,6 +181,12 @@
 						name: 'Light',
 						price: '19800',
 						priceCurrency: 'JPY',
+						priceSpecification: {
+							'@type': 'PriceSpecification',
+							price: '19800',
+							priceCurrency: 'JPY',
+							valueAddedTaxIncluded: false
+						},
 						availability: 'https://schema.org/InStock'
 					},
 					{
@@ -185,6 +194,12 @@
 						name: 'Standard',
 						price: '49800',
 						priceCurrency: 'JPY',
+						priceSpecification: {
+							'@type': 'PriceSpecification',
+							price: '49800',
+							priceCurrency: 'JPY',
+							valueAddedTaxIncluded: false
+						},
 						availability: 'https://schema.org/InStock'
 					},
 					{
@@ -192,6 +207,12 @@
 						name: 'Pro',
 						price: '98000',
 						priceCurrency: 'JPY',
+						priceSpecification: {
+							'@type': 'PriceSpecification',
+							price: '98000',
+							priceCurrency: 'JPY',
+							valueAddedTaxIncluded: false
+						},
 						availability: 'https://schema.org/InStock'
 					},
 					{
@@ -203,6 +224,7 @@
 							'@type': 'UnitPriceSpecification',
 							price: '9800',
 							priceCurrency: 'JPY',
+							valueAddedTaxIncluded: false,
 							billingIncrement: 1,
 							unitText: 'MONTH'
 						},
@@ -223,20 +245,20 @@
 </script>
 
 <svelte:head>
-	<title>Launch LP - 低価格で成果につながるLP制作</title>
+	<title>LP制作 19,800円〜（税抜）・最短5営業日で納品｜Launch LP</title>
 	<meta
 		name="description"
-		content="Light 19,800円、Standard 49,800円、Pro 98,000円。納品後の公開・運用サポートも月額9,800円で依頼できるLP制作サービス。"
+		content="LP制作を Light 19,800円・Standard 49,800円・Pro 98,000円の3プランで（いずれも税抜）。掲載内容と画像素材が揃っていれば最短5営業日で納品します。公開・運用サポートは月額9,800円（税抜）。"
 	/>
 	<link rel="canonical" href="https://launch-lp.lanespire.com/" />
 
 	<!-- Open Graph -->
 	<meta property="og:type" content="website" />
 	<meta property="og:site_name" content="Launch LP" />
-	<meta property="og:title" content="Launch LP - 低価格で成果につながるLP制作" />
+	<meta property="og:title" content="LP制作 19,800円〜（税抜）・最短5営業日で納品｜Launch LP" />
 	<meta
 		property="og:description"
-		content="Light 19,800円、Standard 49,800円、Pro 98,000円。短納期・スマホ対応のLP制作サービス。"
+		content="LP制作を Light 19,800円・Standard 49,800円・Pro 98,000円の3プランで（いずれも税抜）。最短5営業日で納品、スマホ対応。"
 	/>
 	<meta property="og:url" content="https://launch-lp.lanespire.com/" />
 	<meta property="og:image" content="https://launch-lp.lanespire.com/ogp/launch-lp-og.png" />
@@ -246,10 +268,10 @@
 
 	<!-- Twitter Card -->
 	<meta name="twitter:card" content="summary_large_image" />
-	<meta name="twitter:title" content="Launch LP - 低価格で成果につながるLP制作" />
+	<meta name="twitter:title" content="LP制作 19,800円〜（税抜）・最短5営業日で納品｜Launch LP" />
 	<meta
 		name="twitter:description"
-		content="Light 19,800円、Standard 49,800円、Pro 98,000円。短納期・スマホ対応のLP制作サービス。"
+		content="LP制作を Light 19,800円・Standard 49,800円・Pro 98,000円の3プランで（いずれも税抜）。最短5営業日で納品、スマホ対応。"
 	/>
 	<meta name="twitter:image" content="https://launch-lp.lanespire.com/ogp/launch-lp-og.png" />
 
@@ -273,7 +295,7 @@
 			<a href="#faq">FAQ</a>
 		</nav>
 
-		<a class="header-cta" href="#contact"> 導入相談 </a>
+		<a class="header-cta" href="#contact"> 無料で導入相談 </a>
 	</header>
 
 	<main>
@@ -294,7 +316,7 @@
 
 					<p class="hero-lead">初めてでも頼みやすい<br />短納期のLP制作サービス</p>
 
-					<a class="line-button" href="#contact"> 導入相談する </a>
+					<a class="line-button" href="#contact"> 無料で導入相談する </a>
 				</div>
 
 				<div class="hero-visual" aria-label="LP制作のイメージ">
@@ -338,6 +360,43 @@
 			</div>
 		</section>
 
+		<!-- Owner, 2026-12-03 (D-191): LPs Lanespire made for its own services. Names and tags are the company site's own. -->
+		<section class="examples" id="examples">
+			<div class="section-heading">
+				<p>制作例</p>
+				<h2><span>自社サービスのために</span><span>制作したLP</span></h2>
+			</div>
+
+			<ul class="example-grid">
+				{#each ownedExamples as example (example.id)}
+					<li>
+						<a
+							class="example-card"
+							href={example.url}
+							target="_blank"
+							rel="noopener"
+							data-cta="launch-lp-example-{example.id}"
+						>
+							<span class="example-shot">
+								<enhanced:img src={example.image} alt="{example.name}のLPの画面" loading="lazy" />
+							</span>
+							<span class="example-text">
+								<span class="example-tag">{example.tag}</span>
+								<strong>{example.name}</strong>
+								<span class="example-link">
+									公開サイト
+									<ExternalLink size={14} strokeWidth={2.4} aria-hidden="true" />
+								</span>
+							</span>
+						</a>
+					</li>
+				{/each}
+			</ul>
+
+			<!-- Boss, 2026-12-03: the plans sit right below, so say plainly that these four were not made on a plan. No new fact about what a plan includes. -->
+			<p class="example-note"><span>いずれも料金プランで</span><span>制作したものではありません。</span><span>プランごとの内容は、</span><span>下の料金プランをご覧ください。</span></p>
+		</section>
+
 		<section class="pricing dot-bg" id="price">
 			<div class="section-heading">
 				<p>料金プラン</p>
@@ -352,7 +411,9 @@
 						{/if}
 						<p class="plan-catch">{plan.catch}</p>
 						<h3>{plan.name}</h3>
-						<p class="price"><span>{plan.price}</span>円</p>
+						<p class="price">
+							<span>{plan.price}</span>円<small class="price-tax">（税抜）</small>
+						</p>
 						<ul>
 							{#each plan.items as item}
 								<li>{item}</li>
@@ -371,7 +432,7 @@
 					</p>
 				</div>
 				<div class="support-price">
-					<p><span>+9,800</span>円/月</p>
+					<p><span>+9,800</span>円/月<small class="price-tax">（税抜）</small></p>
 					<ul>
 						{#each supportItems as item}
 							<li>{item}</li>
@@ -428,7 +489,7 @@
 
 		<section class="contact-cta" id="contact">
 			<div class="cta-copy">
-				<h2>まずは導入相談してみませんか？</h2>
+				<h2>まずは無料で導入相談してみませんか？</h2>
 				<p>LP制作のプロが、目的に合わせて最適なプランをご提案します。</p>
 			</div>
 
@@ -470,9 +531,9 @@
 						<label for="plan">検討プラン</label>
 						<select id="plan" name="plan">
 							<option value="">選択してください</option>
-							<option value="Light">Light（19,800円）</option>
-							<option value="Standard">Standard（49,800円）</option>
-							<option value="Pro">Pro（98,000円）</option>
+							<option value="Light">Light（19,800円・税抜）</option>
+							<option value="Standard">Standard（49,800円・税抜）</option>
+							<option value="Pro">Pro（98,000円・税抜）</option>
 							<option value="未定">未定 / 相談したい</option>
 						</select>
 					</div>
@@ -536,7 +597,7 @@
 					</div>
 				</div>
 
-				<button type="submit" class="submit-btn">導入相談を送信</button>
+				<button type="submit" class="submit-btn">導入相談を送信（無料）</button>
 				<p class="form-note">
 					このサイトは利用状況の把握に Google アナリティクスを使っています。フォームの入力内容は送りません。
 				</p>
@@ -598,6 +659,12 @@
 		.lp-page {
 			zoom: 0.931;
 		}
+	}
+
+	/* The header floats over the page, so a jump to a section stops below it. */
+	.lp-page section[id],
+	.support-option {
+		scroll-margin-top: 96px;
 	}
 
 	h1,
@@ -929,9 +996,115 @@
 	}
 
 	.benefit-card p {
-		font-size: 10px;
+		font-size: 13px;
 		font-weight: 700;
-		line-height: 1.5;
+		line-height: 1.55;
+	}
+
+	/* Examples: LPs made for Lanespire's own services (owner, 2026-12-03, D-191). */
+	.examples {
+		background: #fff;
+		padding: 30px 24px 36px;
+	}
+
+	/* On narrow screens the heading breaks between the two phrases, not inside one. */
+	.examples .section-heading h2 span {
+		display: inline-block;
+	}
+
+	.example-grid {
+		display: grid;
+		gap: 24px 22px;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		list-style: none;
+		margin: 0 auto;
+		max-width: 700px;
+		padding: 0;
+	}
+
+	.example-grid li {
+		min-width: 0;
+	}
+
+	.example-card {
+		background: #fff;
+		border: 3px solid #111;
+		border-radius: 9px;
+		box-shadow: 7px 7px 0 #111;
+		display: flex;
+		flex-direction: column;
+		height: 100%;
+		overflow: hidden;
+		transition:
+			box-shadow 180ms ease,
+			transform 180ms ease;
+	}
+
+	.example-card:hover {
+		box-shadow: 9px 9px 0 #111;
+		transform: translate(-2px, -2px);
+	}
+
+	.example-shot {
+		background: var(--soft);
+		border-bottom: 3px solid #111;
+		display: block;
+	}
+
+	.example-shot img {
+		aspect-ratio: 16 / 10;
+		display: block;
+		height: auto;
+		object-fit: cover;
+		object-position: top;
+		width: 100%;
+	}
+
+	.example-text {
+		display: grid;
+		gap: 4px;
+		justify-items: start;
+		min-width: 0;
+		padding: 12px 14px 13px;
+	}
+
+	.example-tag {
+		color: var(--blue-dark);
+		font-size: 13px;
+		font-weight: 800;
+		line-height: 1.4;
+	}
+
+	.example-text strong {
+		font-size: 18px;
+		font-weight: 900;
+		line-height: 1.3;
+	}
+
+	.example-link {
+		align-items: center;
+		color: #4a5563;
+		display: inline-flex;
+		font-size: 13px;
+		font-weight: 800;
+		gap: 5px;
+		line-height: 1.4;
+		margin-top: 2px;
+		white-space: nowrap;
+	}
+
+	/* The note breaks only between its phrases, never inside a word. */
+	.example-note span {
+		display: inline-block;
+	}
+
+	.example-note {
+		font-size: 14px;
+		font-weight: 700;
+		line-height: 1.7;
+		margin: 26px auto 0;
+		max-width: 700px;
+		text-align: center;
 	}
 
 	.pricing {
@@ -993,14 +1166,15 @@
 		background: var(--blue-dark);
 		border-radius: 6px 6px 0 0;
 		color: #fff;
-		font-size: 11px;
+		font-size: 13px;
 		font-weight: 900;
 		left: -3px;
-		padding: 5px 16px;
+		line-height: 1.4;
+		padding: 4px 16px;
 		position: absolute;
 		right: -3px;
 		text-align: center;
-		top: -25px;
+		top: -26px;
 	}
 
 	.plan-catch {
@@ -1034,17 +1208,26 @@
 		line-height: 1;
 	}
 
-	.plan-card li {
-		font-size: 10px;
+	/* Every price is before tax (owner, 2026-12-03, D-184). */
+	.price-tax {
+		color: #4a5563;
+		font-size: 13px;
 		font-weight: 800;
-		line-height: 1.35;
+		letter-spacing: 0;
+		white-space: nowrap;
+	}
+
+	.plan-card li {
+		font-size: 13px;
+		font-weight: 800;
+		line-height: 1.4;
 		padding-left: 24px;
 	}
 
 	.plan-card li::before {
-		height: 15px;
-		top: 3px;
-		width: 15px;
+		height: 16px;
+		top: 1px;
+		width: 16px;
 	}
 
 	.support-option {
@@ -1088,7 +1271,7 @@
 		align-items: baseline;
 		color: var(--blue-dark);
 		display: flex;
-		font-size: 10px;
+		font-size: 13px;
 		font-weight: 900;
 		gap: 2px;
 		margin-bottom: 0;
@@ -1108,19 +1291,19 @@
 	}
 
 	.support-price li {
-		font-size: 8px;
+		font-size: 13px;
 		line-height: 1.35;
-		padding-left: 17px;
+		padding-left: 22px;
 		white-space: nowrap;
 	}
 
 	.support-price li::before {
-		font-size: 8px;
-		height: 13px;
+		font-size: 10px;
+		height: 16px;
 		line-height: 1;
 		top: 50%;
 		transform: translateY(-50%);
-		width: 13px;
+		width: 16px;
 	}
 
 	.support-price li:nth-child(n + 2) {
@@ -1192,15 +1375,16 @@
 	}
 
 	.flow-grid h3 {
-		font-size: 11px;
+		font-size: 14px;
 		font-weight: 900;
 		margin-bottom: 3px;
 	}
 
 	.flow-grid p {
-		font-size: 7px;
+		font-size: 12px;
 		font-weight: 700;
 		line-height: 1.6;
+		text-wrap: balance;
 	}
 
 	.faq {
@@ -1511,6 +1695,41 @@
 			padding: 24px 18px 62px;
 		}
 
+		.lp-page section[id],
+		.support-option {
+			scroll-margin-top: 84px;
+		}
+
+		.examples {
+			padding: 36px 18px 40px;
+		}
+
+		.example-grid {
+			gap: 16px 12px;
+		}
+
+		.example-card {
+			border-width: 2px;
+			box-shadow: 4px 4px 0 #111;
+		}
+
+		.example-card:hover {
+			box-shadow: 4px 4px 0 #111;
+			transform: none;
+		}
+
+		.example-shot {
+			border-bottom-width: 2px;
+		}
+
+		.example-text {
+			padding: 9px 10px 10px;
+		}
+
+		.example-text strong {
+			font-size: 15px;
+		}
+
 		.problem-card {
 			display: flex;
 			flex-direction: column;
@@ -1535,6 +1754,16 @@
 
 		.benefit-card {
 			min-height: 0;
+			padding: 18px 18px 16px;
+		}
+
+		.benefit-card h3 {
+			font-size: 17px;
+		}
+
+		.benefit-card p {
+			font-size: 14px;
+			line-height: 1.65;
 		}
 
 		.plan-card.featured {
@@ -1542,8 +1771,38 @@
 		}
 
 		.recommend {
+			font-size: 12px;
 			position: static;
 			margin: -24px -22px 18px;
+		}
+
+		.plan-card li {
+			font-size: 14px;
+			line-height: 1.5;
+			padding-left: 26px;
+		}
+
+		.plan-card li::before {
+			height: 17px;
+			top: 2px;
+			width: 17px;
+		}
+
+		.plan-card ul {
+			gap: 9px;
+		}
+
+		.support-price > p {
+			font-size: 14px;
+		}
+
+		.flow-grid h3 {
+			font-size: 16px;
+			margin-bottom: 6px;
+		}
+
+		.flow-grid p {
+			font-size: 14px;
 		}
 
 		.support-option {
@@ -1569,7 +1828,7 @@
 
 		.support-price li {
 			display: block;
-			font-size: 12px;
+			font-size: 14px;
 			white-space: normal;
 		}
 
@@ -1612,8 +1871,8 @@
 		}
 
 		.hero-badges span {
-			font-size: 11px;
-			padding: 8px 11px;
+			font-size: 12px;
+			padding: 8px 10px;
 		}
 
 		.hero h1 {

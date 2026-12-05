@@ -18,7 +18,7 @@
 	];
 </script>
 
-<section id="faq" class="why-cheap" aria-labelledby="why-cheap-heading">
+<section id="start-small" class="why-cheap" aria-labelledby="why-cheap-heading">
 	<div class="container">
 		<header class="head">
 			<span class="eyebrow">WHY SO AFFORDABLE</span>

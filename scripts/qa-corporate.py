@@ -61,7 +61,7 @@ def beyond(page):
 PERSONAL = ['参画', '個人事業主', '請負', '副業', 'チームリーダー', '採用面談', 'フルリモート', '習得', '時間ほど', '本人は', '私は', '開発1名', '全体4名', '全体6名', '全体8名']
 sitemap = (root / 'static/sitemap.xml').read_text(encoding='utf-8')
 llms = (root / 'static/llms.txt').read_text(encoding='utf-8')
-check('sitemap lists only the three tops', sitemap.count('<loc>') == 3 and '/cases/' not in sitemap)
+check('sitemap lists the three tops and the guide', sitemap.count('<loc>') == 4 and '<loc>https://lanespire.com/guides/mvp-development-cost</loc>' in sitemap and '/cases/' not in sitemap)
 check('llms.txt has no case pages or personal detail', '/cases/' not in llms and not [w for w in PERSONAL if w in llms])
 site_data = (root / 'src/lib/corp/cases.json').read_text(encoding='utf-8')
 check('site data holds company-level facts only', sorted(cases[0]) == ['featured', 'industry', 'point', 'slug', 'summary', 'tech', 'title'] and not re.search(r'(19|20)\d\d年', site_data) and not [w for w in PERSONAL + ['業務委託'] if w in site_data])
@@ -185,7 +185,7 @@ with sync_playwright() as p:
             route.continue_()
 
     page.route(base + '/', post_route)
-    page.evaluate("window.__leads = []; window.addEventListener('lanespire:lead', (e) => window.__leads.push(e.detail && e.detail.form))")
+    page.evaluate("window.__leads = []; window.__traps = []; window.addEventListener('lanespire:lead', (e) => { window.__leads.push(e.detail && e.detail.form); window.__traps.push(e.detail && e.detail.trap); })")
     page.locator('#services .link').first.click()
     form = page.locator('#contact-form')
     check('service link preselects the subject', form.locator('[name="subject"]').input_value() == 'AI導入・活用支援')
@@ -216,6 +216,18 @@ with sync_playwright() as p:
     check('successful submission clears form', form.locator('[name="message"]').input_value() == '')
     check('success feedback shown', '受け付けました' in page.locator('#form-status').inner_text())
     check('successful submission fires one lead event for GA4', page.evaluate('window.__leads') == ['contact'])
+    check('a normal submission is not marked as a honeypot hit', page.evaluate('window.__traps') == [False])
+    # Netlify rejects a submission whose honeypot is filled, so the page marks it and GA4 keeps it out of generate_lead.
+    form.locator('[name="bot-field"]').evaluate('(e) => { e.value = "filled by a bot"; }')
+    form.locator('[name="name"]').fill('動作確認担当')
+    form.locator('[name="email"]').fill('qa@example.com')
+    form.locator('[name="subject"]').select_option('Web・SaaS開発')
+    form.locator('[name="message"]').fill('テスト用（外部送信しません）')
+    form.locator('[type="submit"]').click()
+    page.locator('#send-contact').click()
+    page.wait_for_function('!document.querySelector("#contact-dialog").open')
+    check('a submission with the honeypot filled is still posted and is marked for GA4', len(posts) == 3 and posts[-1].get('bot-field') == ['filled by a bot'] and page.evaluate('window.__traps') == [False, True])
+    form.locator('[name="bot-field"]').evaluate('(e) => { e.value = ""; }')
     page.locator('.footer button').click()
     check('privacy dialog opens', page.locator('#privacy-dialog').evaluate('(e) => e.open'))
     privacy = page.locator('#privacy-dialog').inner_text()
@@ -305,12 +317,233 @@ with sync_playwright() as p:
     lp = browser.new_context(viewport={'width': 390, 'height': 844}, locale='ja-JP')
     mvp = lp.new_page()
     mvp.goto(base + '/mvp.html', wait_until='networkidle')  # /mvp is a folder of static files in the build
-    check('mvp: the LP itself is loaded', mvp.title().startswith('Lanespire MVP') and mvp.locator('form[name="mvp-contact"]').count() == 1)
+    check('mvp: the LP itself is loaded', mvp.title().endswith('Lanespire MVP') and mvp.locator('form[name="mvp-contact"]').count() == 1)
     mvp_text = mvp.evaluate('() => { const c = document.body.cloneNode(true); c.querySelectorAll("script, style, noscript").forEach((n) => n.remove()); return c.textContent; }')
     check('mvp: the three unsourced figures are gone', all(mvp_text.count(old) == 0 for old in ['平均返信スピード', '当日中', '相談からキックオフまで', '中央値5営業日', '開発速度2〜3倍']))
     check('mvp: the three replacements appear once each', all(mvp_text.count(new) == 1 for new in ['オンライン相談はGoogle Meet対応', '要件が固まっていなくても相談可', 'AI活用で検証に予算を集中']))
     check('mvp: the NDA line and the card body stay', mvp_text.count('NDA締結も初回相談時に対応可') == 1 and mvp_text.count('同じ予算を検証に必要な部分へ集中させます') == 1)
     check('mvp 390: no page overflow', mvp.evaluate('document.documentElement.scrollWidth <= innerWidth + 1'))
+    menu = mvp.evaluate('() => [...document.querySelectorAll(".mvp-header__nav a, .footer nav a")].map((a) => [a.textContent.trim(), (a.getAttribute("href").match(/#.*$/) || [""])[0]])')
+    lost = [item for item in menu if item[1] and mvp.locator(item[1]).count() != 1]
+    check(f'mvp: no menu item is called FAQ and each one lands on a section of the page: {lost}', len(menu) >= 8 and not lost and all('FAQ' not in label for label, _ in menu) and menu.count(['早さの理由', '#start-small']) == 1 and '早く始められる' in mvp.locator('#start-small h2').inner_text())
+    check(f'mvp: the three header items go to three different sections: {menu[:3]}', menu[:3] == [['特徴', '#reasons'], ['パッケージ内容', '#services'], ['開発の進め方', '#process']] and mvp.locator('.mvp-header__nav a').count() == 3)
+    check('mvp: the footer links to the guide once', [a.text_content().strip() for a in mvp.locator('a[href="https://lanespire.com/guides/mvp-development-cost"]').all()] == ['MVP開発の費用と期間'])
+    # Owner, 2026-12-02 (D-173): every price is before tax and the 7 days count from the kickoff. The payment step 契約時 is a payment term and stays.
+    check('mvp: each plan and add-on price says before tax', mvp.locator('.plan-tier .plan-tier__tax').count() == 3 and mvp.locator('.addon-card .addon-card__tax').count() == 9 and set(texts(mvp.locator('.plan-tier__tax, .addon-card__tax'))) == {'（税抜）'})
+    check('mvp: the 7 days count from the kickoff, not from the contract', '契約から' not in mvp_text and mvp_text.count('キックオフから最短1週間で、初回デモまで。') == 1 and mvp_text.count('条件が合えば、キックオフから最短7日で初回デモ。') == 1)
+    check('mvp 390: each plan and add-on price stays inside its card', mvp.evaluate('() => [...document.querySelectorAll(".plan-tier__price, .addon-card__price")].every((p) => { const c = p.closest("li").getBoundingClientRect(); const r = p.getBoundingClientRect(); return r.right <= c.right + 1 && r.left >= c.left - 1; })'))
+
+    # Titles and descriptions name the service the way buyers ask for it, using only figures the page itself shows.
+    body_text = '() => { const c = document.body.cloneNode(true); c.querySelectorAll("script, style, noscript").forEach((n) => n.remove()); return c.textContent; }'
+    head = lambda page, selector: page.locator(f'head meta[{selector}]').get_attribute('content')
+    mvp_flat = re.sub(r'\s+', '', mvp_text)
+    mvp_title = 'MVP開発｜最短7日で初回デモ・¥500,000〜（税抜）｜Lanespire MVP'
+    check('mvp: title names MVP開発 with the page price and its tax wording', mvp.title() == head(mvp, 'property="og:title"') == head(mvp, 'name="twitter:title"') == mvp_title and '最短7日で初回デモ' in mvp_flat and '¥500,000〜（税抜）' in mvp_flat)
+    mvp_desc = head(mvp, 'name="description"')
+    check('mvp: description keeps the kickoff condition', 'MVP開発' in mvp_desc and '条件が合えばキックオフから最短7日で初回デモ' in mvp_desc and '契約から' not in mvp_desc)
+    untaxed_head = [m.get_attribute('content') for m in mvp.locator('head meta[content*="¥"]').all() if '税抜' not in m.get_attribute('content')]
+    check(f'mvp: every price in the head says before tax: {untaxed_head}', not untaxed_head)
+    launch = lp.new_page()
+    launch.goto(base + '/launch-lp.html', wait_until='networkidle')
+    # GA4 wiring, run with the production host name and the Google hosts blocked: nothing leaves this page.
+    wired = lp.new_page()
+    wired.route(re.compile(r'googletagmanager\.com|google-analytics\.com'), lambda route: route.abort())
+    wired.goto(base + '/launch-lp.html', wait_until='networkidle')
+    sent = wired.evaluate('''async () => {
+        const source = await (await fetch('/analytics.js')).text();
+        new Function('location', source)({ hostname: 'launch-lp.lanespire.com' });
+        const clock = (seconds) => { performance.now = () => seconds * 1000; };
+        const fire = (detail) => window.dispatchEvent(new CustomEvent('lanespire:lead', { detail }));
+        clock(12); fire({ form: 'contact', trap: false });
+        clock(45); fire({ form: 'contact', trap: true });
+        clock(90); fire({ form: 'mvp-contact' });
+        const form = document.querySelector('form[name="launch-lp-contact"]');
+        clock(200); form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+        form.elements.namedItem('bot-field').value = 'filled by a bot';
+        form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+        return [...window.dataLayer].map((a) => [...a]).filter((a) => a[0] === 'event').map((a) => [a[1], a[2].form_name, a[2].lead_time, Object.keys(a[2]).sort().join()]);
+    }''')
+    keys = 'form_name,lead_time,transport_type'
+    check(f'GA4: a filled honeypot is sent as lead_honeypot, not generate_lead, and each carries only the form name and the time since load: {sent}', sent == [['generate_lead', 'contact', 'under_30s', keys], ['lead_honeypot', 'contact', '30_59s', keys], ['generate_lead', 'mvp-contact', '60_179s', keys], ['generate_lead', 'launch-lp-contact', '180s_plus', keys], ['lead_honeypot', 'launch-lp-contact', '180s_plus', keys]])
+    wired.close()
+    launch_flat = re.sub(r'\s+', '', launch.evaluate(body_text))
+    launch_title = 'LP制作 19,800円〜（税抜）・最短5営業日で納品｜Launch LP'
+    check('launch-lp: the LP itself is loaded', launch.locator('h1').count() == 1 and launch.locator('form[name="launch-lp-contact"]').count() == 1)
+    check('launch-lp: title carries the page price and days', launch.title() == head(launch, 'property="og:title"') == head(launch, 'name="twitter:title"') == launch_title)
+    launch_figures = re.findall(r'[\d,]+(?:円|営業日|プラン)', launch_title + head(launch, 'name="description"') + head(launch, 'property="og:description"') + head(launch, 'name="twitter:description"'))
+    missing = [f for f in launch_figures if f not in launch_flat]
+    check(f'launch-lp: every figure in the title and descriptions is on the page: {missing}', len(launch_figures) >= 14 and not missing)
+    check('launch-lp: the days keep their condition in the description', '揃っていれば最短5営業日' in head(launch, 'name="description"') and '掲載内容と画像素材が揃っている場合の目安です。' in launch.content())
+    # Owner, 2026-12-03 (D-184): the four Launch LP prices are before tax, written the way the mvp prices are.
+    check('launch-lp: each plan price and the support price say before tax', texts(launch.locator('.plan-card .price .price-tax')) == ['（税抜）'] * 3 and texts(launch.locator('.support-price > p .price-tax')) == ['（税抜）'])
+    untaxed_yen = [m.group(0) for m in re.finditer(r'[\d,]+円(?:/月)?', launch_flat) if not launch_flat[m.end():].startswith(('（税抜）', '・税抜'))]
+    check(f'launch-lp: every price on the page says before tax: {untaxed_yen}', len(re.findall(r'[\d,]+円', launch_flat)) == 8 and not untaxed_yen)
+    untaxed_launch_head = [m.get_attribute('content') for m in launch.locator('head meta[content*="円"]').all() if '税抜' not in m.get_attribute('content')]
+    check(f'launch-lp: every price in the head says before tax: {untaxed_launch_head}', not untaxed_launch_head and head(launch, 'name="description"').count('税抜') == 2)
+    check('launch-lp: the plan choices in the form say before tax and keep their values', [(o.get_attribute('value'), o.text_content().strip()) for o in launch.locator('form[name="launch-lp-contact"] #plan option').all()] == [('', '選択してください'), ('Light', 'Light（19,800円・税抜）'), ('Standard', 'Standard（49,800円・税抜）'), ('Pro', 'Pro（98,000円・税抜）'), ('未定', '未定 / 相談したい')])
+    launch_ld = json.loads(launch.locator('script[type="application/ld+json"]').first.text_content())['@graph']
+    check('launch-lp: the four offers are marked before tax', [(o['price'], o['priceSpecification']['price'], o['priceSpecification']['valueAddedTaxIncluded']) for o in launch_ld[0]['offers']] == [('19800', '19800', False), ('49800', '49800', False), ('98000', '98000', False), ('9800', '9800', False)])
+    check('launch-lp: the support answer says before tax on the page and in the FAQ data', '月額9,800円（税抜）で公開作業' in launch_flat and [q['acceptedAnswer']['text'] for q in launch_ld[1]['mainEntity'] if '9,800円' in q['acceptedAnswer']['text']] == ['月額9,800円（税抜）で公開作業、運用相談、表示確認、月1回までの軽微な修正に対応します。'])
+    launch_line = [line for line in llms.splitlines() if 'https://launch-lp.lanespire.com/' in line]
+    check('llms.txt: the Launch LP line says before tax for the plans and the support', len(launch_line) == 1 and '98,000円の3プラン（いずれも税抜）' in launch_line[0] and '月額9,800円（税抜）' in launch_line[0])
+    mvp_offer = json.loads(mvp.locator('script[type="application/ld+json"]').first.text_content())['offers']
+    check('mvp: the offer is marked before tax', mvp_offer['price'] == mvp_offer['priceSpecification']['price'] == '500000' and mvp_offer['priceSpecification']['valueAddedTaxIncluded'] is False)
+    # Owner, 2026-12-03 (D-192): no startup has ordered an MVP, so the heading no longer says startups choose it. The six reasons stay as they were.
+    check('mvp: the reasons heading makes no claim about who chose it', texts(mvp.locator('#reasons h2')) == ['新規事業の検証に向いている6つの理由'] and '選ばれ' not in mvp_text)
+    check('mvp: the six reasons are unchanged', texts(mvp.locator('#reasons .card h3')) == ['最短7日で方向性が見える', '直接契約・再委託なし', '最初の範囲が明確', 'スクラムで毎週前進', 'AI活用で検証に予算を集中', 'そのまま自走できる引き継ぎ'])
+    # Owner, 2026-12-03 (D-195): the templates page names the section テンプレートの価値 in both menus. Nothing else on that page is changed here.
+    templates_html = (root / 'static/templates/index.html').read_text(encoding='utf-8')
+    check('templates: neither menu says it was chosen', '選ばれ' not in templates_html and templates_html.count('<a href="#value">テンプレートの価値</a') == 2)
+    # Owner, 2026-12-03 (D-193): the Launch LP consultation is free. Its length, count and format are not confirmed, so the page does not state them.
+    check('launch-lp: the consult buttons and the form heading say it is free', [launch.locator(s).text_content().strip() for s in ['.header-cta', '.hero .line-button', '#contact h2', '#contact .submit-btn']] == ['無料で導入相談', '無料で導入相談する', 'まずは無料で導入相談してみませんか？', '導入相談を送信（無料）'])
+    check('launch-lp: the consultation has no unconfirmed length or format', not [w for w in ['30分', 'Google Meet', 'オンライン相談', '何度でも'] if w in launch_flat])
+    # Owner, 2026-12-03 (D-191): the examples are four own services and the company site's large cases, word for word. No customer voices, no Fanstok.
+    projects = {p['id']: p for p in json.loads((root / 'src/lib/corporate/projects.json').read_text(encoding='utf-8'))}
+    owned = [projects[i] for i in ['nighttable', 'lashmie', 'marubatsu', 'hojin-info']]
+    check('examples: the four services are the company\'s own, each with a public site', all(p['kind'] == 'owned' and p['url'] for p in owned))
+    cards = lambda page, card, parts: [tuple([a.get_attribute('href')] + [a.locator(part).text_content().strip() for part in parts]) for a in page.locator(card).all()]
+    check('launch-lp: the examples heading says whose LPs they are', texts(launch.locator('#examples .section-heading > *')) == ['制作例', '自社サービスのために制作したLP'])
+    check('launch-lp: four examples with the company site\'s names and tags', cards(launch, '#examples a.example-card', ['.example-tag', 'strong']) == [(p['url'], p['tag'], p['name']) for p in owned])
+    check('mvp: own services first, then cases', texts(mvp.locator('#examples h2')) == ['自社サービス', '開発事例'])
+    # Boss, 2026-12-03: one plain line under the Launch LP examples, because the plans sit right below. It states no new fact about what a plan includes.
+    example_note = 'いずれも料金プランで制作したものではありません。プランごとの内容は、下の料金プランをご覧ください。'
+    check('launch-lp: the examples say they were not made on a plan, in one readable line above the plans', texts(launch.locator('#examples .example-note')) == [example_note] and launch.locator('#examples .example-note').evaluate('(e) => parseFloat(getComputedStyle(e).fontSize) >= 14 && e.getBoundingClientRect().top > document.querySelector("#examples .example-grid").getBoundingClientRect().bottom && e.getBoundingClientRect().bottom < document.querySelector("#price").getBoundingClientRect().top + 1'))
+    # The section sits right under the first view (it was at 56% of the page), and stays apart from the reasons.
+    mvp_order = mvp.evaluate('() => [...document.querySelectorAll("main > section")].map((s) => s.id)')
+    check(f'mvp: the examples come right after the first view and apart from the reasons: {mvp_order}', mvp_order[:3] == ['top', 'examples', 'services'] and mvp_order.index('reasons') - mvp_order.index('examples') >= 2)
+    # Clicks on the examples are counted by name, so a day with no enquiry can be read as no visit or no click.
+    check('examples: each public-site link has its own click name', [a.get_attribute('data-cta') for a in launch.locator('#examples a').all()] == ['launch-lp-example-' + p['id'] for p in owned] and [a.get_attribute('data-cta') for a in mvp.locator('#examples a').all()] == ['mvp-example-' + p['id'] for p in owned])
+    check('mvp: four own services with the company site\'s names, tags and descriptions', cards(mvp, '#examples a.owned-card', ['.tag', '.name', '.desc']) == [(p['url'], p['tag'], p['name'], p['description']) for p in owned])
+    shown_cases = [(c.locator('.tag').text_content().strip() if c.locator('.tag').count() else None, c.locator('h3').text_content().strip(), c.locator('p').text_content().strip(), c.evaluate('(e) => e.children.length')) for c in mvp.locator('#examples .case-card').all()]
+    check('mvp: the cases are the company site\'s large cards, word for word, with nothing added', shown_cases == [(c['industry'], c['title'], c['summary'], 3 if c['industry'] else 2) for c in featured])
+    case_note = '企業名は非公開で掲載しています。'
+    check('mvp: the cases note is the company site\'s sentence', texts(mvp.locator('#examples .note')) == [case_note] and f"note: '{case_note}'" in (root / 'src/lib/corp/content.ts').read_text(encoding='utf-8'))
+    inside = '(sel) => [...document.querySelectorAll(sel)].flatMap((card) => { const c = card.getBoundingClientRect(); return [card, ...card.querySelectorAll("*")].filter((e) => { const r = e.getBoundingClientRect(); return r.width > 0 && (r.right > Math.min(c.right, innerWidth) + 1 || r.left < Math.max(c.left, 0) - 1 || r.bottom > c.bottom + 1 || e.scrollWidth > e.clientWidth + 1); }).map((e) => e.tagName + ":" + e.textContent.trim().slice(0, 10)); }).slice(0, 5)'
+    rows = '(sel) => new Set([...document.querySelectorAll(sel)].map((e) => Math.round(e.getBoundingClientRect().top))).size'
+    columns_of = '(sel) => new Set([...document.querySelectorAll(sel)].map((e) => Math.round(e.getBoundingClientRect().left))).size'
+    for name, lp_page in [('launch-lp', launch), ('mvp', mvp)]:
+        example_text = lp_page.locator('#examples').text_content()
+        found = [w for w in PERSONAL + ['Fanstok', '業務委託', '体制', '担当範囲', '稼働', 'お客様の声', 'お客さまの声', '選ばれ', '導入実績', 'ゼロから', '一貫して', '新規開発', '開発しました', '構築しました', 'ドル'] if w in example_text]
+        check(f'{name}: the examples carry no personal, team or customer-voice wording: {found}', not found)
+        links = lp_page.locator('#examples a').all()
+        check(f'{name}: each example opens the public site in a new tab', len(links) == 4 and all(a.get_attribute('target') == '_blank' and a.get_attribute('rel') == 'noopener' for a in links))
+        for shot in lp_page.locator('#examples img').all():
+            shot.scroll_into_view_if_needed()
+        lp_page.wait_for_function('[...document.querySelectorAll("#examples img")].every((i) => i.complete && i.naturalWidth > 0)', timeout=15000)
+        check(f'{name}: four example pictures load and each has its own alt', len(set(i.get_attribute('alt') for i in lp_page.locator('#examples img').all())) == 4 and all(i.get_attribute('alt') for i in lp_page.locator('#examples img').all()))
+    for width in [320, 360, 390]:
+        launch.set_viewport_size({'width': width, 'height': 844})
+        mvp.set_viewport_size({'width': width, 'height': 844})
+        launch.wait_for_timeout(200)
+        spilled = launch.evaluate(inside, '#examples .example-card')
+        check(f'launch-lp {width}: four examples sit two by two with their text inside: {spilled}', not spilled and launch.evaluate(columns_of, '#examples .example-grid > li') == 2 and launch.evaluate(rows, '#examples .example-grid > li') == 2)
+        check(f'launch-lp {width}: the examples heading breaks only between its two phrases', launch.locator('#examples h2 span').evaluate_all('(parts) => parts.length === 2 && parts.every((p) => { const r = document.createRange(); r.selectNodeContents(p); return new Set([...r.getClientRects()].map((x) => Math.round(x.top))).size === 1; })'))
+        check(f'launch-lp {width}: the examples note breaks only between its phrases', launch.locator('#examples .example-note span').evaluate_all('(parts) => parts.length === 4 && parts.every((p) => { const r = document.createRange(); r.selectNodeContents(p); return new Set([...r.getClientRects()].map((x) => Math.round(x.top))).size === 1; })'))
+        spilled = mvp.evaluate(inside, '#examples .owned-card, #examples .case-card')
+        check(f'mvp {width}: the examples keep their text inside and the page does not scroll sideways: {spilled}', not spilled and mvp.evaluate('document.documentElement.scrollWidth <= innerWidth + 1'))
+    mvp.set_viewport_size({'width': 390, 'height': 844})
+    mvp.screenshot(path=str(out / 'mvp-mobile.png'), full_page=True)
+    small_text = '() => [...document.querySelectorAll("body *")].filter((e) => { const r = e.getBoundingClientRect(); const cs = getComputedStyle(e); return r.width > 0 && r.height > 0 && cs.visibility !== "hidden" && [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()) && parseFloat(cs.fontSize) < 12; }).map((e) => e.tagName + "." + e.className.toString().split(" ")[0] + ":" + e.textContent.trim().slice(0, 10)).slice(0, 5)'
+    for width in [320, 360, 390]:
+        launch.set_viewport_size({'width': width, 'height': 844})
+        launch.wait_for_timeout(200)
+        small = launch.evaluate(small_text)
+        check(f'launch-lp {width}: no text under 12px: {small}', not small)
+        wide = launch.evaluate('() => [...document.querySelectorAll("main h1, main h2, main h3, main p, main li, main article, main .hero-badges span")].filter((n) => { const r = n.getBoundingClientRect(); return r.width > 0 && (r.right > innerWidth + 1 || r.left < -1); }).map((n) => n.tagName + "." + n.className.toString().split(" ")[0] + ":" + n.textContent.trim().slice(0, 10)).slice(0, 5)')
+        check(f'launch-lp {width}: nothing runs past the screen: {wide}', not wide and launch.evaluate('document.documentElement.scrollWidth <= innerWidth + 1'))
+    launch.set_viewport_size({'width': 390, 'height': 844})
+    # A jump to a section must not leave its heading under the floating header (found on #examples, 2026-12-03).
+    under_header = "(ids) => ids.filter((id) => { const target = document.getElementById(id); target.scrollIntoView({ behavior: 'instant', block: 'start' }); const head = target.querySelector('.section-heading, h2') || target; return head.getBoundingClientRect().top < document.querySelector('.lp-header').getBoundingClientRect().bottom - 1; })"
+    jump_ids = ['examples', 'price', 'flow', 'faq', 'contact']
+    hidden = launch.evaluate(under_header, jump_ids)
+    check(f'launch-lp 390: a jump to a section stops below the header: {hidden}', not hidden)
+    launch.evaluate('window.scrollTo(0, 0)')
+    launch.screenshot(path=str(out / 'launch-lp-mobile.png'), full_page=True)
+
+    # Guide: prices and scope are quoted from the mvp page, so a change there must fail here until the guide follows.
+    guide_facts = json.loads((root / 'src/lib/corp/guides/mvp-cost-facts.json').read_text(encoding='utf-8'))
+    guide_copy = json.loads((root / 'src/lib/corp/guides/mvp-cost-copy.json').read_text(encoding='utf-8'))
+    tables = ['plans', 'days', 'included', 'addons']
+    flat = re.sub(r'\s+', '', mvp_text)
+    stale = [v for k in tables + ['milestones'] for row in guide_facts[k] for v in row.values() if re.sub(r'\s+', '', v) not in flat]
+    check(f'guide: every quoted fact is still on the mvp page: {stale}', not stale)
+    check('guide: llms.txt lists the guide', 'https://lanespire.com/guides/mvp-development-cost' in llms)
+    guide = lp.new_page()
+    guide_errors = []
+    guide.on('pageerror', lambda e: guide_errors.append(str(e)))
+    guide.goto(base + '/guides/mvp-development-cost', wait_until='networkidle')
+    check('guide: title and description come from the copy', guide.title() == guide_copy['title'] and guide.locator('meta[name="description"]').get_attribute('content') == guide_copy['description'])
+    check('guide: canonical and no noindex', guide.locator('link[rel="canonical"]').get_attribute('href') == 'https://lanespire.com/guides/mvp-development-cost' and guide.locator('meta[name="robots"]').count() == 0)
+    check('guide: one h1', texts(guide.locator('h1')) == ['MVP開発の費用と期間'])
+    check('guide: sections follow the copy', texts(guide.locator('main h2')) == [s['heading'] for s in guide_copy['sections']] + ['よくある質問'])
+    check('guide: conclusions follow the copy', texts(guide.locator('main .conclusion')) == [s['lead'] for s in guide_copy['sections']])
+    check('guide: table rows follow the facts', [guide.locator(f'table.{name} tbody tr').count() for name in tables] == [len(guide_facts[name]) for name in tables])
+    # Owner, 2026-12-02 (D-173): every price is before tax and the 7 days count from the kickoff. The mvp page marks only Lite until it follows.
+    tax = guide_facts['confirmed']['tax']
+    check('guide: prices as on the service page, each plan marked before tax', texts(guide.locator('table.plans .price')) == [p['price'] if tax in p['price'] else p['price'] + tax for p in guide_facts['plans']] and texts(guide.locator('table.addons .price')) == [a['price'] for a in guide_facts['addons']])
+    check('guide: the add-on price column is marked before tax', texts(guide.locator('table.addons thead th')) == ['足したいこと', '料金' + tax])
+    graph = json.loads(guide.locator('script[type="application/ld+json"]').first.text_content())['@graph']
+    marked = [(q['name'], q['acceptedAnswer']['text']) for n in graph if n['@type'] == 'FAQPage' for q in n['mainEntity']]
+    check('guide: FAQ markup equals the visible FAQ', marked == list(zip(texts(guide.locator('#faq h3')), texts(guide.locator('#faq .qa p')))) == [(i['q'], i['a']) for i in guide_copy['faq']])
+    check('guide: both consult buttons lead to the mvp form', [a.get_attribute('href') for a in guide.locator('a[data-cta]').all()] == ['https://mvp.lanespire.com/#cta'] * 2)
+    guide_text = guide.locator('main').text_content()
+    found = [w for w in PERSONAL + ['業務委託', '体制', '再委託', '直接契約', '同じチーム'] if w in guide_text]
+    check(f'guide: no personal or team wording: {found}', not found)
+    check('guide: the 7 days start at the kickoff, not at the contract', texts(guide.locator('.flow .when'))[0] == guide_facts['confirmed']['start'] and '契約時' not in guide_text and '契約から' not in guide_text)
+    untaxed = [t for t in texts(guide.locator('main .answer, main .summary li, main .conclusion, main section p, #faq .qa p')) if '¥' in t and '税抜' not in t]
+    check(f'guide: every sentence with a price says before tax: {untaxed}', not untaxed)
+    for width in [320, 360, 390]:
+        guide.set_viewport_size({'width': width, 'height': 844})
+        guide.wait_for_timeout(200)
+        wide_nodes = guide.evaluate('() => [...document.querySelectorAll("main table, main .box, main figure, main h1, main h2, main h3, main p, main li, main td, main th")].filter((n) => { const r = n.getBoundingClientRect(); const head = n.closest("thead"); if (head && head.getBoundingClientRect().height <= 1) return false; return r.right > innerWidth + 1 || r.left < -1 || n.scrollWidth > n.clientWidth + 1; }).map((n) => n.tagName + "." + n.className + ":" + n.textContent.trim().slice(0, 12)).slice(0, 5)')
+        check(f'guide {width}: nothing needs sideways scrolling: {wide_nodes}', not wide_nodes)
+    guide.set_viewport_size({'width': 390, 'height': 844})
+    check('guide 390: body text is at least 16px', guide.locator('main section p').evaluate_all('(ps) => ps.every((p) => parseFloat(getComputedStyle(p).fontSize) >= 16)'))
+    guide.screenshot(path=str(out / 'guide-mobile.png'), full_page=True)
+    screens = guide.evaluate('document.documentElement.scrollHeight / innerHeight')
+    check(f'guide 390: at most 13 screens long ({screens:.1f})', screens <= 13)
+    split_names = guide.evaluate('() => { const out = []; const walk = document.createTreeWalker(document.querySelector("main"), NodeFilter.SHOW_TEXT); for (let n = walk.nextNode(); n; n = walk.nextNode()) for (const name of ["MVP検証 Lite", "Google Meet", "最短7日"]) for (let i = n.data.indexOf(name); i >= 0; i = n.data.indexOf(name, i + 1)) { const r = document.createRange(); r.setStart(n, i); r.setEnd(n, i + name.length); if (r.getClientRects().length > 1) out.push(n.data.slice(Math.max(0, i - 6), i + name.length)); } return out; }')
+    check(f'guide 390: product names stay on one line: {split_names}', not split_names)
+    check('guide: zero uncaught JavaScript errors', not guide_errors)
     lp.close()
+    desk = browser.new_context(viewport={'width': 1440, 'height': 900}, locale='ja-JP')
+    guide = desk.new_page()
+    guide.goto(base + '/guides/mvp-development-cost', wait_until='networkidle')
+    check('guide 1440: readable column width', 600 <= guide.locator('main .wrap').evaluate('(e) => e.getBoundingClientRect().width') <= 760)
+    check('guide 1440: the three plans sit in one table', guide.locator('table.plans thead').evaluate('(e) => e.getBoundingClientRect().height > 20'))
+    check('guide 1440: each plan name and price stays on one line', guide.locator('table.plans tbody th, table.plans .price').evaluate_all('(cells) => cells.every((c) => { const r = document.createRange(); r.selectNodeContents(c); return new Set([...r.getClientRects()].map((x) => Math.round(x.top))).size === 1; })'))
+    guide.screenshot(path=str(out / 'guide-desktop.png'), full_page=True)
+    wide_mvp = desk.new_page()
+    wide_mvp.goto(base + '/mvp.html', wait_until='networkidle')
+    check('mvp 1440: the consult checks break only between phrases', wide_mvp.locator('.checks .check-part').evaluate_all('(parts) => parts.length === 7 && parts.every((p) => { const r = document.createRange(); r.selectNodeContents(p); return new Set([...r.getClientRects()].map((x) => Math.round(x.top))).size === 1; })'))
+    check('mvp 1440: four services and four cases each sit in one row', [wide_mvp.evaluate(rows, s) for s in ['#examples .owned > li', '#examples .cases > li']] == [1, 1] and not wide_mvp.evaluate(inside, '#examples .owned-card, #examples .case-card'))
+    for width in [1041, 1280, 1440]:
+        wide_mvp.set_viewport_size({'width': width, 'height': 900})
+        wide_mvp.wait_for_timeout(200)
+        wrapped = wide_mvp.evaluate('() => { const one = (e) => { const r = document.createRange(); r.selectNodeContents(e); return new Set([...r.getClientRects()].map((x) => Math.round(x.top))).size <= 1; }; const inner = document.querySelector(".mvp-header__inner").getBoundingClientRect(); return [...document.querySelectorAll(".mvp-header__name, .mvp-header__service, .mvp-header__nav a, .mvp-header__contact span")].filter((e) => { const r = e.getBoundingClientRect(); return r.width > 0 && (!one(e) || r.right > inner.right + 1 || r.left < inner.left - 1); }).map((e) => e.textContent.trim()); }')
+        check(f'mvp {width}: the header menu stays on one line inside the header: {wrapped}', not wrapped and wide_mvp.locator('.mvp-header__nav a').count() == 3 and wide_mvp.evaluate(rows, '.mvp-header__nav a') == 1 and wide_mvp.evaluate('document.documentElement.scrollWidth <= innerWidth + 1'))
+    covered = wide_mvp.evaluate("(ids) => ids.filter((id) => { const target = document.getElementById(id); target.scrollIntoView({ behavior: 'instant', block: 'start' }); return target.querySelector('h2').getBoundingClientRect().top < document.querySelector('.mvp-header').getBoundingClientRect().bottom - 1; })", ['reasons', 'services', 'process', 'start-small'])
+    check(f'mvp 1440: a jump from the menu stops with the heading below the header: {covered}', not covered)
+    wide_mvp.evaluate('window.scrollTo(0, 0)')
+    wide_mvp.screenshot(path=str(out / 'mvp-desktop.png'), full_page=True)
+    wide_launch = desk.new_page()
+    wide_launch.goto(base + '/launch-lp.html', wait_until='networkidle')
+    for width in [821, 1024, 1440]:
+        wide_launch.set_viewport_size({'width': width, 'height': 900})
+        wide_launch.wait_for_timeout(200)
+        small = wide_launch.evaluate(small_text)
+        check(f'launch-lp {width}: no text under 12px: {small}', not small)
+        columns = wide_launch.evaluate('() => [".benefit-card", ".plan-card", ".flow-grid article"].map((s) => new Set([...document.querySelectorAll(s)].map((e) => Math.round(e.getBoundingClientRect().left))).size)')
+        check(f'launch-lp {width}: three points, three plans and five steps each stay side by side: {columns}', columns == [3, 3, 5])
+        spilled = wide_launch.evaluate('() => [...document.querySelectorAll(".benefit-card p, .plan-card li, .flow-grid h3, .flow-grid p, .support-option h3, .support-price > p, .support-price li")].filter((e) => { const r = e.getBoundingClientRect(); if (!r.width) return false; const c = e.closest("article, .support-option").getBoundingClientRect(); return r.right > c.right + 1 || r.left < c.left - 1 || r.bottom > c.bottom + 1 || e.scrollWidth > e.clientWidth + 1; }).map((e) => e.textContent.trim().slice(0, 10)).slice(0, 5)')
+        check(f'launch-lp {width}: card text stays inside its card: {spilled}', not spilled and wide_launch.evaluate('document.documentElement.scrollWidth <= innerWidth + 1'))
+        spilled = wide_launch.evaluate(inside, '#examples .example-card')
+        check(f'launch-lp {width}: four examples sit two by two with their text inside: {spilled}', not spilled and wide_launch.evaluate(columns_of, '#examples .example-grid > li') == 2 and wide_launch.evaluate(rows, '#examples .example-grid > li') == 2)
+    hidden = wide_launch.evaluate(under_header, jump_ids)
+    check(f'launch-lp 1440: a jump to a section stops below the header: {hidden}', not hidden)
+    wide_launch.evaluate('window.scrollTo(0, 0)')
+    wide_launch.screenshot(path=str(out / 'launch-lp-desktop.png'), full_page=True)
+    desk.close()
+    check('guide: the copy is the reviewed manuscript, not the interim draft', not guide_copy.get('draft'))
     browser.close()
 print(f'PASS: {len(results)} checks. No actual contact submissions.')

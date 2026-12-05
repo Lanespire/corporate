@@ -49,6 +49,7 @@ jobs:
           grep -q 'data-netlify="true"' build/index.html
           grep -q 'id="cases-title"' build/index.html
           test ! -e build/cases
+          test -f build/guides/mvp-development-cost.html
           test -f build/llms.txt
           test -f build/googled5fb76a17ad1a66f.html
       - uses: actions/setup-python@v5

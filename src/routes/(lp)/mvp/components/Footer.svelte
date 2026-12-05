@@ -3,7 +3,7 @@
 		{ label: 'パッケージ', href: '#services' },
 		{ label: '開発の進め方', href: '#process' },
 		{ label: '対応領域', href: '#areas' },
-		{ label: 'FAQ', href: '#faq' },
+		{ label: '早さの理由', href: '#start-small' },
 		{ label: 'お問い合わせ', href: '#cta' }
 	];
 </script>
@@ -17,6 +17,7 @@
 				<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- Links are fixed fragments on this page. -->
 				<a href={link.href}>{link.label}</a>
 			{/each}
+			<a href="https://lanespire.com/guides/mvp-development-cost">MVP開発の費用と期間</a>
 			<a class="email" href="mailto:info@lanespire.com">info@lanespire.com</a>
 		</nav>
 
