@@ -1,0 +1,62 @@
+[
+  {
+    "route": "/templates/",
+    "width": 320,
+    "result": "pass"
+  },
+  {
+    "route": "/templates/",
+    "width": 390,
+    "result": "pass"
+  },
+  {
+    "route": "/templates/",
+    "width": 768,
+    "result": "pass"
+  },
+  {
+    "route": "/templates/",
+    "width": 1024,
+    "result": "pass"
+  },
+  {
+    "route": "/templates/",
+    "width": 1440,
+    "result": "pass"
+  },
+  {
+    "route": "/templates/",
+    "width": 1920,
+    "result": "pass"
+  },
+  {
+    "route": "/templates/matching/",
+    "width": 320,
+    "result": "pass"
+  },
+  {
+    "route": "/templates/matching/",
+    "width": 390,
+    "result": "pass"
+  },
+  {
+    "route": "/templates/matching/",
+    "width": 768,
+    "result": "pass"
+  },
+  {
+    "route": "/templates/matching/",
+    "width": 1024,
+    "result": "pass"
+  },
+  {
+    "route": "/templates/matching/",
+    "width": 1440,
+    "result": "pass"
+  },
+  {
+    "route": "/templates/matching/",
+    "width": 1920,
+    "result": "pass"
+  }
+]

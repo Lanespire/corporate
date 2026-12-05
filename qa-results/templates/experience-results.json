@@ -1,0 +1,695 @@
+{
+  "checks": [
+    {
+      "name": "320 catalog script enabled",
+      "passed": true
+    },
+    {
+      "name": "320 API module select",
+      "passed": true
+    },
+    {
+      "name": "320 module Home",
+      "passed": true
+    },
+    {
+      "name": "320 module End",
+      "passed": true
+    },
+    {
+      "name": "320 catalog no overflow",
+      "passed": true
+    },
+    {
+      "name": "320 complete phone artwork",
+      "passed": true
+    },
+    {
+      "name": "320 catalog menu target",
+      "passed": true
+    },
+    {
+      "name": "320 product navigation targets",
+      "passed": true
+    },
+    {
+      "name": "320 statistic text inset",
+      "passed": true
+    },
+    {
+      "name": "320 feature icon inset",
+      "passed": true
+    },
+    {
+      "name": "320 feature rows separated",
+      "passed": true
+    },
+    {
+      "name": "320 operations filter",
+      "passed": true
+    },
+    {
+      "name": "320 keyboard brand filter",
+      "passed": true
+    },
+    {
+      "name": "320 all features restored",
+      "passed": true
+    },
+    {
+      "name": "320 live Expo preview",
+      "passed": true
+    },
+    {
+      "name": "320 actual admin gallery",
+      "passed": true
+    },
+    {
+      "name": "320 source initial total",
+      "passed": true
+    },
+    {
+      "name": "320 brand total",
+      "passed": true
+    },
+    {
+      "name": "320 negative result honest",
+      "passed": true
+    },
+    {
+      "name": "320 zero denominator",
+      "passed": true
+    },
+    {
+      "name": "320 empty never zero",
+      "passed": true
+    },
+    {
+      "name": "320 negative input rejected",
+      "passed": true
+    },
+    {
+      "name": "320 defaults restored",
+      "passed": true
+    },
+    {
+      "name": "320 yen precision",
+      "passed": true
+    },
+    {
+      "name": "320 max no overflow",
+      "passed": true
+    },
+    {
+      "name": "390 catalog script enabled",
+      "passed": true
+    },
+    {
+      "name": "390 API module select",
+      "passed": true
+    },
+    {
+      "name": "390 module Home",
+      "passed": true
+    },
+    {
+      "name": "390 module End",
+      "passed": true
+    },
+    {
+      "name": "390 catalog no overflow",
+      "passed": true
+    },
+    {
+      "name": "390 complete phone artwork",
+      "passed": true
+    },
+    {
+      "name": "390 catalog menu target",
+      "passed": true
+    },
+    {
+      "name": "390 product navigation targets",
+      "passed": true
+    },
+    {
+      "name": "390 statistic text inset",
+      "passed": true
+    },
+    {
+      "name": "390 feature icon inset",
+      "passed": true
+    },
+    {
+      "name": "390 feature rows separated",
+      "passed": true
+    },
+    {
+      "name": "390 operations filter",
+      "passed": true
+    },
+    {
+      "name": "390 keyboard brand filter",
+      "passed": true
+    },
+    {
+      "name": "390 all features restored",
+      "passed": true
+    },
+    {
+      "name": "390 live Expo preview",
+      "passed": true
+    },
+    {
+      "name": "390 actual admin gallery",
+      "passed": true
+    },
+    {
+      "name": "390 source initial total",
+      "passed": true
+    },
+    {
+      "name": "390 brand total",
+      "passed": true
+    },
+    {
+      "name": "390 negative result honest",
+      "passed": true
+    },
+    {
+      "name": "390 zero denominator",
+      "passed": true
+    },
+    {
+      "name": "390 empty never zero",
+      "passed": true
+    },
+    {
+      "name": "390 negative input rejected",
+      "passed": true
+    },
+    {
+      "name": "390 defaults restored",
+      "passed": true
+    },
+    {
+      "name": "390 yen precision",
+      "passed": true
+    },
+    {
+      "name": "390 max no overflow",
+      "passed": true
+    },
+    {
+      "name": "768 catalog script enabled",
+      "passed": true
+    },
+    {
+      "name": "768 API module select",
+      "passed": true
+    },
+    {
+      "name": "768 module Home",
+      "passed": true
+    },
+    {
+      "name": "768 module End",
+      "passed": true
+    },
+    {
+      "name": "768 catalog no overflow",
+      "passed": true
+    },
+    {
+      "name": "768 complete phone artwork",
+      "passed": true
+    },
+    {
+      "name": "768 statistic text inset",
+      "passed": true
+    },
+    {
+      "name": "768 feature icon inset",
+      "passed": true
+    },
+    {
+      "name": "768 feature rows separated",
+      "passed": true
+    },
+    {
+      "name": "768 operations filter",
+      "passed": true
+    },
+    {
+      "name": "768 keyboard brand filter",
+      "passed": true
+    },
+    {
+      "name": "768 all features restored",
+      "passed": true
+    },
+    {
+      "name": "768 live Expo preview",
+      "passed": true
+    },
+    {
+      "name": "768 actual admin gallery",
+      "passed": true
+    },
+    {
+      "name": "768 source initial total",
+      "passed": true
+    },
+    {
+      "name": "768 brand total",
+      "passed": true
+    },
+    {
+      "name": "768 negative result honest",
+      "passed": true
+    },
+    {
+      "name": "768 zero denominator",
+      "passed": true
+    },
+    {
+      "name": "768 empty never zero",
+      "passed": true
+    },
+    {
+      "name": "768 negative input rejected",
+      "passed": true
+    },
+    {
+      "name": "768 defaults restored",
+      "passed": true
+    },
+    {
+      "name": "768 yen precision",
+      "passed": true
+    },
+    {
+      "name": "768 max no overflow",
+      "passed": true
+    },
+    {
+      "name": "920 catalog script enabled",
+      "passed": true
+    },
+    {
+      "name": "920 API module select",
+      "passed": true
+    },
+    {
+      "name": "920 module Home",
+      "passed": true
+    },
+    {
+      "name": "920 module End",
+      "passed": true
+    },
+    {
+      "name": "920 catalog no overflow",
+      "passed": true
+    },
+    {
+      "name": "920 complete phone artwork",
+      "passed": true
+    },
+    {
+      "name": "920 statistic text inset",
+      "passed": true
+    },
+    {
+      "name": "920 feature icon inset",
+      "passed": true
+    },
+    {
+      "name": "920 feature rows separated",
+      "passed": true
+    },
+    {
+      "name": "920 operations filter",
+      "passed": true
+    },
+    {
+      "name": "920 keyboard brand filter",
+      "passed": true
+    },
+    {
+      "name": "920 all features restored",
+      "passed": true
+    },
+    {
+      "name": "920 live Expo preview",
+      "passed": true
+    },
+    {
+      "name": "920 actual admin gallery",
+      "passed": true
+    },
+    {
+      "name": "920 source initial total",
+      "passed": true
+    },
+    {
+      "name": "920 brand total",
+      "passed": true
+    },
+    {
+      "name": "920 negative result honest",
+      "passed": true
+    },
+    {
+      "name": "920 zero denominator",
+      "passed": true
+    },
+    {
+      "name": "920 empty never zero",
+      "passed": true
+    },
+    {
+      "name": "920 negative input rejected",
+      "passed": true
+    },
+    {
+      "name": "920 defaults restored",
+      "passed": true
+    },
+    {
+      "name": "920 yen precision",
+      "passed": true
+    },
+    {
+      "name": "920 max no overflow",
+      "passed": true
+    },
+    {
+      "name": "1024 catalog script enabled",
+      "passed": true
+    },
+    {
+      "name": "1024 API module select",
+      "passed": true
+    },
+    {
+      "name": "1024 module Home",
+      "passed": true
+    },
+    {
+      "name": "1024 module End",
+      "passed": true
+    },
+    {
+      "name": "1024 catalog no overflow",
+      "passed": true
+    },
+    {
+      "name": "1024 complete phone artwork",
+      "passed": true
+    },
+    {
+      "name": "1024 statistic text inset",
+      "passed": true
+    },
+    {
+      "name": "1024 feature icon inset",
+      "passed": true
+    },
+    {
+      "name": "1024 feature rows separated",
+      "passed": true
+    },
+    {
+      "name": "1024 operations filter",
+      "passed": true
+    },
+    {
+      "name": "1024 keyboard brand filter",
+      "passed": true
+    },
+    {
+      "name": "1024 all features restored",
+      "passed": true
+    },
+    {
+      "name": "1024 live Expo preview",
+      "passed": true
+    },
+    {
+      "name": "1024 actual admin gallery",
+      "passed": true
+    },
+    {
+      "name": "1024 source initial total",
+      "passed": true
+    },
+    {
+      "name": "1024 brand total",
+      "passed": true
+    },
+    {
+      "name": "1024 negative result honest",
+      "passed": true
+    },
+    {
+      "name": "1024 zero denominator",
+      "passed": true
+    },
+    {
+      "name": "1024 empty never zero",
+      "passed": true
+    },
+    {
+      "name": "1024 negative input rejected",
+      "passed": true
+    },
+    {
+      "name": "1024 defaults restored",
+      "passed": true
+    },
+    {
+      "name": "1024 yen precision",
+      "passed": true
+    },
+    {
+      "name": "1024 max no overflow",
+      "passed": true
+    },
+    {
+      "name": "1440 catalog script enabled",
+      "passed": true
+    },
+    {
+      "name": "1440 API module select",
+      "passed": true
+    },
+    {
+      "name": "1440 module Home",
+      "passed": true
+    },
+    {
+      "name": "1440 module End",
+      "passed": true
+    },
+    {
+      "name": "1440 catalog no overflow",
+      "passed": true
+    },
+    {
+      "name": "1440 complete phone artwork",
+      "passed": true
+    },
+    {
+      "name": "1440 statistic text inset",
+      "passed": true
+    },
+    {
+      "name": "1440 feature icon inset",
+      "passed": true
+    },
+    {
+      "name": "1440 feature rows separated",
+      "passed": true
+    },
+    {
+      "name": "1440 operations filter",
+      "passed": true
+    },
+    {
+      "name": "1440 keyboard brand filter",
+      "passed": true
+    },
+    {
+      "name": "1440 all features restored",
+      "passed": true
+    },
+    {
+      "name": "1440 live Expo preview",
+      "passed": true
+    },
+    {
+      "name": "1440 actual admin gallery",
+      "passed": true
+    },
+    {
+      "name": "1440 source initial total",
+      "passed": true
+    },
+    {
+      "name": "1440 brand total",
+      "passed": true
+    },
+    {
+      "name": "1440 negative result honest",
+      "passed": true
+    },
+    {
+      "name": "1440 zero denominator",
+      "passed": true
+    },
+    {
+      "name": "1440 empty never zero",
+      "passed": true
+    },
+    {
+      "name": "1440 negative input rejected",
+      "passed": true
+    },
+    {
+      "name": "1440 defaults restored",
+      "passed": true
+    },
+    {
+      "name": "1440 yen precision",
+      "passed": true
+    },
+    {
+      "name": "1440 max no overflow",
+      "passed": true
+    },
+    {
+      "name": "1920 catalog script enabled",
+      "passed": true
+    },
+    {
+      "name": "1920 API module select",
+      "passed": true
+    },
+    {
+      "name": "1920 module Home",
+      "passed": true
+    },
+    {
+      "name": "1920 module End",
+      "passed": true
+    },
+    {
+      "name": "1920 catalog no overflow",
+      "passed": true
+    },
+    {
+      "name": "1920 complete phone artwork",
+      "passed": true
+    },
+    {
+      "name": "1920 statistic text inset",
+      "passed": true
+    },
+    {
+      "name": "1920 feature icon inset",
+      "passed": true
+    },
+    {
+      "name": "1920 feature rows separated",
+      "passed": true
+    },
+    {
+      "name": "1920 operations filter",
+      "passed": true
+    },
+    {
+      "name": "1920 keyboard brand filter",
+      "passed": true
+    },
+    {
+      "name": "1920 all features restored",
+      "passed": true
+    },
+    {
+      "name": "1920 live Expo preview",
+      "passed": true
+    },
+    {
+      "name": "1920 actual admin gallery",
+      "passed": true
+    },
+    {
+      "name": "1920 source initial total",
+      "passed": true
+    },
+    {
+      "name": "1920 brand total",
+      "passed": true
+    },
+    {
+      "name": "1920 negative result honest",
+      "passed": true
+    },
+    {
+      "name": "1920 zero denominator",
+      "passed": true
+    },
+    {
+      "name": "1920 empty never zero",
+      "passed": true
+    },
+    {
+      "name": "1920 negative input rejected",
+      "passed": true
+    },
+    {
+      "name": "1920 defaults restored",
+      "passed": true
+    },
+    {
+      "name": "1920 yen precision",
+      "passed": true
+    },
+    {
+      "name": "1920 max no overflow",
+      "passed": true
+    },
+    {
+      "name": "copy fallback includes assumptions",
+      "passed": true
+    },
+    {
+      "name": "no uncaught script errors",
+      "passed": true
+    },
+    {
+      "name": "noJS calculator noninteractive",
+      "passed": true
+    },
+    {
+      "name": "noJS static example readable",
+      "passed": true
+    },
+    {
+      "name": "noJS actual screenshots and QR retained",
+      "passed": true
+    },
+    {
+      "name": "manual pause stops animations",
+      "passed": true
+    },
+    {
+      "name": "pause preserves selection",
+      "passed": true
+    }
+  ],
+  "environment": "actual build over HTTP",
+  "scope": "sales pages only; not product acceptance tests",
+  "outbound_posts": "blocked"
+}

@@ -1,0 +1,218 @@
+{
+  "checks": [
+    {
+      "name": "approved hero copy",
+      "passed": true
+    },
+    {
+      "name": "seven portfolio cards",
+      "passed": true
+    },
+    {
+      "name": "client engagements first",
+      "passed": true
+    },
+    {
+      "name": "two client cases and five owned labels",
+      "passed": true
+    },
+    {
+      "name": "scheduling card is 業務委託",
+      "passed": true
+    },
+    {
+      "name": "CRM card remains 受託開発",
+      "passed": true
+    },
+    {
+      "name": "old duplicated showcase removed",
+      "passed": true
+    },
+    {
+      "name": "five public links retained",
+      "passed": true
+    },
+    {
+      "name": "legacy anchor retained",
+      "passed": true
+    },
+    {
+      "name": "no page overflow 320",
+      "passed": true
+    },
+    {
+      "name": "horizontal carousel 320",
+      "passed": true
+    },
+    {
+      "name": "no page overflow 390",
+      "passed": true
+    },
+    {
+      "name": "horizontal carousel 390",
+      "passed": true
+    },
+    {
+      "name": "no page overflow 768",
+      "passed": true
+    },
+    {
+      "name": "horizontal carousel 768",
+      "passed": true
+    },
+    {
+      "name": "no page overflow 1280",
+      "passed": true
+    },
+    {
+      "name": "horizontal carousel 1280",
+      "passed": true
+    },
+    {
+      "name": "no page overflow 1440",
+      "passed": true
+    },
+    {
+      "name": "horizontal carousel 1440",
+      "passed": true
+    },
+    {
+      "name": "no page overflow 1920",
+      "passed": true
+    },
+    {
+      "name": "horizontal carousel 1920",
+      "passed": true
+    },
+    {
+      "name": "next arrow scrolls",
+      "passed": true
+    },
+    {
+      "name": "previous arrow returns",
+      "passed": true
+    },
+    {
+      "name": "End reaches final cards",
+      "passed": true
+    },
+    {
+      "name": "counter shows final item",
+      "passed": true
+    },
+    {
+      "name": "Home restores start",
+      "passed": true
+    },
+    {
+      "name": "all actual portfolio images decode",
+      "passed": true
+    },
+    {
+      "name": "images same-origin",
+      "passed": true
+    },
+    {
+      "name": "scheduling detail dialog opens",
+      "passed": true
+    },
+    {
+      "name": "scheduling detail label is 業務委託",
+      "passed": true
+    },
+    {
+      "name": "scheduling detail note is 業務委託",
+      "passed": true
+    },
+    {
+      "name": "contract project has no invented URL",
+      "passed": true
+    },
+    {
+      "name": "contract details sourced",
+      "passed": true
+    },
+    {
+      "name": "dialog restores focus",
+      "passed": true
+    },
+    {
+      "name": "CRM detail label remains 受託開発",
+      "passed": true
+    },
+    {
+      "name": "CRM detail note remains 受託開発",
+      "passed": true
+    },
+    {
+      "name": "own service links to public URL",
+      "passed": true
+    },
+    {
+      "name": "confirmation sends nothing",
+      "passed": true
+    },
+    {
+      "name": "form text safely rendered",
+      "passed": true
+    },
+    {
+      "name": "failed request keeps entered message",
+      "passed": true
+    },
+    {
+      "name": "failed request never claims success",
+      "passed": true
+    },
+    {
+      "name": "duplicate sends guarded",
+      "passed": true
+    },
+    {
+      "name": "Netlify form identifier preserved",
+      "passed": true
+    },
+    {
+      "name": "successful submission clears form",
+      "passed": true
+    },
+    {
+      "name": "success feedback shown",
+      "passed": true
+    },
+    {
+      "name": "OS reduced motion respected",
+      "passed": true
+    },
+    {
+      "name": "mobile menu opens",
+      "passed": true
+    },
+    {
+      "name": "mobile menu Escape closes",
+      "passed": true
+    },
+    {
+      "name": "zero uncaught JavaScript errors",
+      "passed": true
+    },
+    {
+      "name": "no-JS has seven readable works",
+      "passed": true
+    },
+    {
+      "name": "no-JS has company information",
+      "passed": true
+    },
+    {
+      "name": "no-JS scheduling label is 業務委託",
+      "passed": true
+    },
+    {
+      "name": "no-JS CRM label remains 受託開発",
+      "passed": true
+    }
+  ],
+  "image_decode_checked": true,
+  "contact_requests": "intercepted locally; no real messages sent"
+}
