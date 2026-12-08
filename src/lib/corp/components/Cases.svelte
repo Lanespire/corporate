@@ -383,6 +383,8 @@
 		display: inline-flex;
 		align-items: center;
 		gap: 8px;
+		flex: none;
+		white-space: nowrap;
 		min-height: 44px;
 		font-weight: 800;
 		color: var(--blue);
