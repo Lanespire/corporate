@@ -157,7 +157,7 @@
 			{/if}
 			<p class="note" data-reveal use:reveal>{casesSection.note}</p>
 			<p class="next" data-reveal use:reveal>
-				<span>{casesSection.next.text}</span>
+				<span>{#each casesSection.next.text.split(/(?=ご相談)/) as phrase}<span class="ph">{phrase}</span>{/each}</span>
 				<a href={casesSection.next.href} data-cta={casesSection.next.cta}>
 					{casesSection.next.label}
 					<svg class="arr" viewBox="0 0 24 24" aria-hidden="true"
@@ -378,6 +378,9 @@
 		font-size: 16px;
 		line-height: 1.8;
 		color: var(--ink);
+	}
+	.ph {
+		display: inline-block;
 	}
 	.next a {
 		display: inline-flex;

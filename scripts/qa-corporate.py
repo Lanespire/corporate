@@ -100,6 +100,12 @@ with sync_playwright() as p:
     check('case titles follow the manuscript', [t.strip() for t in page.locator('.stack .case h3').all_text_contents()] == [c['title'] for c in featured])
     check('cases do not link to detail pages: the only link is the consult link', [a.get_attribute('href') for a in page.locator('#cases a').all()] == ['/#contact'])
     check('cases: the consult link has its own click name and a tap-size box', page.locator('#cases a[data-cta="top-cases-consult"]').count() == 1 and page.locator('#cases a[data-cta="top-cases-consult"]').evaluate('(a) => a.getBoundingClientRect().height >= 44'))
+    for width in [320, 390, 1440]:
+        page.set_viewport_size({'width': width, 'height': 900})
+        page.wait_for_timeout(200)
+        one_line = page.locator('#cases .next .ph').evaluate_all('(els) => els.map((e) => e.getBoundingClientRect().height < 40)')
+        check(f'cases {width}: the consult sentence breaks only between its two phrases, never inside one', one_line == [True, True])
+        check(f'cases {width}: the consult sentence and link stay inside the page', page.locator('#cases .next').evaluate('(n) => n.scrollWidth <= n.clientWidth + 1'))
     check('top: the guide is linked from the footer and the services, with their own click names', [a.get_attribute('data-cta') for a in page.locator('a[href="/guides/mvp-development-cost"]').all()] == ['top-services-guide-mvp-cost', 'top-footer-guide-mvp-cost'])
     for i, case in enumerate(featured):
         card = page.locator('.stack .case').nth(i)
