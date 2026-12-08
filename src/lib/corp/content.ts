@@ -63,7 +63,18 @@ export const casesSection = {
 	lines: ['開発事例'],
 	lead: casePlan.lead ? [casePlan.lead] : [],
 	note: '企業名は非公開で掲載しています。',
-	more: 'ほかの事例'
+	more: 'ほかの事例',
+	next: {
+		text: 'AI導入・業務自動化・Web/SaaS開発のご相談を受け付けています。',
+		label: '開発を相談する',
+		href: '/#contact',
+		cta: 'top-cases-consult'
+	}
+};
+
+export const guide = {
+	href: '/guides/mvp-development-cost',
+	label: 'MVP開発の費用と期間'
 };
 
 type Asset = { card: ImageSize; detail: ImageSize };
@@ -126,7 +137,8 @@ export const services = {
 	related: [
 		{ name: 'Launch LP', text: 'LP制作サービス', href: 'https://launch-lp.lanespire.com/' },
 		{ name: 'Lanespire MVP', text: 'MVP開発サービス', href: 'https://mvp.lanespire.com/' }
-	]
+	],
+	guide: { text: 'Lanespire MVPの料金と日数の内訳', cta: 'top-services-guide-mvp-cost' }
 };
 
 export const approach = {

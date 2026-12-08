@@ -1,6 +1,7 @@
 <script lang="ts">
-	import { nav, site, hero } from '$lib/corp/content';
+	import { nav, site, hero, guide } from '$lib/corp/content';
 	import { privacyOpen } from '$lib/corp/motion';
+	import { page } from '$app/state';
 </script>
 
 <!-- eslint-disable svelte/no-navigation-without-resolve -- Served from the domain root; links are fixed paths. -->
@@ -18,6 +19,9 @@
 			{#each nav as item (item.href)}
 				<a href={item.href}>{item.label}</a>
 			{/each}
+			{#if !page.url.pathname.startsWith('/guides/')}
+				<a href={guide.href} data-cta="top-footer-guide-mvp-cost">{guide.label}</a>
+			{/if}
 			<a href={hero.secondary.href}>お問い合わせ</a>
 		</nav>
 	</div>
