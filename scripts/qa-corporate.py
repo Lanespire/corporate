@@ -98,7 +98,9 @@ with sync_playwright() as p:
 
     check('featured case cards', page.locator('.stack .case').count() == len(featured))
     check('case titles follow the manuscript', [t.strip() for t in page.locator('.stack .case h3').all_text_contents()] == [c['title'] for c in featured])
-    check('cases do not link to detail pages', page.locator('#cases a').count() == 0)
+    check('cases do not link to detail pages: the only link is the consult link', [a.get_attribute('href') for a in page.locator('#cases a').all()] == ['/#contact'])
+    check('cases: the consult link has its own click name and a tap-size box', page.locator('#cases a[data-cta="top-cases-consult"]').count() == 1 and page.locator('#cases a[data-cta="top-cases-consult"]').evaluate('(a) => a.getBoundingClientRect().height >= 44'))
+    check('top: the guide is linked from the footer and the services, with their own click names', [a.get_attribute('data-cta') for a in page.locator('a[href="/guides/mvp-development-cost"]').all()] == ['top-services-guide-mvp-cost', 'top-footer-guide-mvp-cost'])
     for i, case in enumerate(featured):
         card = page.locator('.stack .case').nth(i)
         check(f'card {i + 1}: what the system is, as in the site data', texts(card.locator('.summary')) == ([case['summary']] if case['summary'] else []))

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { services } from '$lib/corp/content';
+	import { guide, services } from '$lib/corp/content';
 	import { contactSubject, parallax, reveal } from '$lib/corp/motion';
 	import SectionHead from './SectionHead.svelte';
 </script>
@@ -56,6 +56,12 @@
 						>
 					</a>
 				{/each}
+				<a href={guide.href} data-cta={services.guide.cta}>
+					<span><b>{guide.label}</b><small>{services.guide.text}</small></span>
+					<svg class="arr" viewBox="0 0 24 24" aria-hidden="true"
+						><path d="M4 12h15M13 6l6 6-6 6" /></svg
+					>
+				</a>
 			</div>
 		</div>
 	</div>

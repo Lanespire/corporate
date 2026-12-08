@@ -156,6 +156,15 @@
 				</ul>
 			{/if}
 			<p class="note" data-reveal use:reveal>{casesSection.note}</p>
+			<p class="next" data-reveal use:reveal>
+				<span>{casesSection.next.text}</span>
+				<a href={casesSection.next.href} data-cta={casesSection.next.cta}>
+					{casesSection.next.label}
+					<svg class="arr" viewBox="0 0 24 24" aria-hidden="true"
+						><path d="M4 12h15M13 6l6 6-6 6" /></svg
+					>
+				</a>
+			</p>
 		</div>
 	</div>
 </section>
@@ -356,6 +365,31 @@
 		margin-top: 16px;
 		font-size: 13px;
 		color: var(--muted);
+	}
+
+	.next {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 4px 20px;
+		margin-top: 28px;
+		padding-top: 24px;
+		border-top: 1px solid var(--line);
+		font-size: 16px;
+		line-height: 1.8;
+		color: var(--ink);
+	}
+	.next a {
+		display: inline-flex;
+		align-items: center;
+		gap: 8px;
+		flex: none;
+		white-space: nowrap;
+		min-height: 44px;
+		font-weight: 800;
+		color: var(--blue);
+		text-decoration: underline;
+		text-underline-offset: 4px;
 	}
 
 	@media (max-width: 900px) {
