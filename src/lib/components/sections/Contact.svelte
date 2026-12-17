@@ -40,7 +40,6 @@
 		return true;
 	}
 
-	// Form submission for Netlify Forms
 	async function handleSubmit(event: Event) {
 		event.preventDefault();
 
@@ -53,7 +52,6 @@
 		submitStatus = 'idle';
 
 		try {
-			// Netlify Forms submission
 			const formBody = new FormData(formElement);
 
 			const response = await fetch('/', {
@@ -164,11 +162,8 @@
 					bind:this={formElement}
 					name="contact"
 					method="POST"
-					data-netlify="true"
-					data-netlify-honeypot="bot-field"
 					on:submit={handleSubmit}
 				>
-					<!-- Netlify form detection -->
 					<input type="hidden" name="form-name" value="contact" />
 
 					<!-- Honeypot field for spam protection -->

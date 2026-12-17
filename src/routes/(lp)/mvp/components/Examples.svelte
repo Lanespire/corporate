@@ -17,7 +17,7 @@
 						class="owned-card"
 						href={example.url}
 						target="_blank"
-						rel="noopener"
+						rel="noopener external"
 						data-cta="mvp-example-{example.id}"
 					>
 						<span class="shot">

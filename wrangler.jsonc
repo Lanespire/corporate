@@ -1,0 +1,39 @@
+{
+	"name": "lanespire-corporate-preview",
+	"compatibility_date": "2026-09-01",
+	"main": "worker.mjs",
+	"workers_dev": true,
+	"build": { "watch_dir": "src/routes", "command": "npm run build" },
+	"assets": { "directory": "./build", "binding": "ASSETS", "run_worker_first": true },
+	"services": [
+		{ "binding": "DEMO", "service": "matching-api" },
+		{ "binding": "DECK", "service": "lanespire-deck" }
+	],
+	"env": {
+		"production": {
+			"name": "lanespire-corporate",
+			"workers_dev": false,
+			"preview_urls": false,
+			"routes": [
+				{ "pattern": "lanespire.com/*", "zone_name": "lanespire.com" },
+				{ "pattern": "www.lanespire.com/*", "zone_name": "lanespire.com" },
+				{ "pattern": "mvp.lanespire.com/*", "zone_name": "lanespire.com" },
+				{ "pattern": "launch-lp.lanespire.com/*", "zone_name": "lanespire.com" }
+			],
+			"services": [
+				{ "binding": "DEMO", "service": "matching-api" },
+				{ "binding": "DECK", "service": "lanespire-deck" }
+			],
+			"send_email": [
+				{
+					"name": "EMAIL",
+					"allowed_sender_addresses": ["website@notify.lanespire.com"],
+					"allowed_destination_addresses": ["info@lanespire.com"]
+				}
+			],
+			"ratelimits": [
+				{ "name": "FORM_LIMIT", "namespace_id": "18266", "simple": { "limit": 5, "period": 60 } }
+			]
+		}
+	}
+}

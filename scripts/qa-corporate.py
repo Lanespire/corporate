@@ -220,13 +220,13 @@ with sync_playwright() as p:
     page.locator('#send-contact').evaluate('(e) => { e.click(); e.click(); }')
     page.wait_for_function('!document.querySelector("#contact-dialog").open')
     check('duplicate sends guarded', len(posts) == 2)
-    check('Netlify form identifier preserved', posts[-1].get('form-name') == ['contact'])
+    check('Form identifier preserved', posts[-1].get('form-name') == ['contact'])
     check('all form fields posted', all(k in posts[-1] for k in ['bot-field', 'company', 'name', 'email', 'subject', 'message']))
     check('successful submission clears form', form.locator('[name="message"]').input_value() == '')
     check('success feedback shown', '受け付けました' in page.locator('#form-status').inner_text())
     check('successful submission fires one lead event for GA4', page.evaluate('window.__leads') == ['contact'])
     check('a normal submission is not marked as a honeypot hit', page.evaluate('window.__traps') == [False])
-    # Netlify rejects a submission whose honeypot is filled, so the page marks it and GA4 keeps it out of generate_lead.
+    # The Worker rejects a submission whose honeypot is filled, so the page marks it and GA4 keeps it out of generate_lead.
     form.locator('[name="bot-field"]').evaluate('(e) => { e.value = "filled by a bot"; }')
     form.locator('[name="name"]').fill('動作確認担当')
     form.locator('[name="email"]').fill('qa@example.com')
@@ -241,7 +241,7 @@ with sync_playwright() as p:
     check('privacy dialog opens', page.locator('#privacy-dialog').evaluate('(e) => e.open'))
     privacy = page.locator('#privacy-dialog').inner_text()
     check('privacy text mentions analytics', 'Google アナリティクス' in privacy)
-    check('privacy text keeps purpose, Netlify Forms and the contact address', all(part in privacy for part in ['お問い合わせへの回答およびご相談対応のために利用します。', 'Netlify Forms', 'info@lanespire.com']))
+    check('privacy text keeps purpose, Cloudflare Email Service and the contact address', all(part in privacy for part in ['お問い合わせへの回答およびご相談対応のために利用します。', 'Cloudflare Email Service', 'info@lanespire.com']))
     check('privacy text has no implementation notes', '永続ストレージ' not in privacy and '本サイトから配信' not in privacy)
     page.wait_for_timeout(700)
     page.screenshot(path=str(out / 'desktop-privacy.png'))
@@ -318,7 +318,7 @@ with sync_playwright() as p:
     plain.goto(base + '/')
     check('no-JS has the case cards', plain.locator('.stack .case').count() == len(featured))
     check('no-JS has company information', plain.locator('#company').count() == 1)
-    check('no-JS has the Netlify form', plain.locator('form[name="contact"][data-netlify="true"]').count() == 1)
+    check('no-JS has the contact form', plain.locator('form[name="contact"][method="POST" i]').count() == 1)
     check('no-JS content is not hidden', plain.locator('#cases-title .ln-i').first.evaluate('(e) => getComputedStyle(e).transform === "none"'))
     nojs.close()
 

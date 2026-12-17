@@ -20,7 +20,7 @@ with sync_playwright() as p:
         response = request.get(BASE + '/' + asset['path'])
         assert response.status == 200, asset['path']
         if asset['path'].endswith('.html'):
-            # Netlify injects analytics and preview tools into HTML after deployment.
+            # Check the deployed HTML by its script references.
             scripts = [item['path'] for item in manifest['assets'] if item['path'].endswith('.js')]
             assert all('/' + script in response.text() for script in scripts), asset['path']
         else:
