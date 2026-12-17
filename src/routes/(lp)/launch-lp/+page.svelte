@@ -374,7 +374,7 @@
 							class="example-card"
 							href={example.url}
 							target="_blank"
-							rel="noopener"
+							rel="noopener external"
 							data-cta="launch-lp-example-{example.id}"
 						>
 							<span class="example-shot">
@@ -394,7 +394,11 @@
 			</ul>
 
 			<!-- Boss, 2026-12-03: the plans sit right below, so say plainly that these four were not made on a plan. No new fact about what a plan includes. -->
-			<p class="example-note"><span>いずれも料金プランで</span><span>制作したものではありません。</span><span>プランごとの内容は、</span><span>下の料金プランをご覧ください。</span></p>
+			<p class="example-note">
+				<span>いずれも料金プランで</span><span>制作したものではありません。</span><span
+					>プランごとの内容は、</span
+				><span>下の料金プランをご覧ください。</span>
+			</p>
 		</section>
 
 		<section class="pricing dot-bg" id="price">
@@ -497,8 +501,6 @@
 				class="contact-form"
 				name="launch-lp-contact"
 				method="POST"
-				data-netlify="true"
-				data-netlify-honeypot="bot-field"
 				data-lead-on-submit="launch-lp-contact"
 			>
 				<input type="hidden" name="form-name" value="launch-lp-contact" />
@@ -599,7 +601,8 @@
 
 				<button type="submit" class="submit-btn">導入相談を送信（無料）</button>
 				<p class="form-note">
-					このサイトは利用状況の把握に Google アナリティクスを使っています。フォームの入力内容は送りません。
+					このサイトは利用状況の把握に Google
+					アナリティクスを使っています。フォームの入力内容は送りません。
 				</p>
 			</form>
 		</section>

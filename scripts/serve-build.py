@@ -1,4 +1,4 @@
-"""Serve ./build for local QA the way Netlify does: /cases/x resolves to cases/x.html."""
+"""Serve ./build for local QA: /cases/x resolves to cases/x.html."""
 import sys
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer

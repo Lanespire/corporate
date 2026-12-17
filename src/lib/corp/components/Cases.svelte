@@ -157,7 +157,12 @@
 			{/if}
 			<p class="note" data-reveal use:reveal>{casesSection.note}</p>
 			<p class="next" data-reveal use:reveal>
-				<span>{#each casesSection.next.text.split(/(?=ご相談)/) as phrase}<span class="ph">{phrase}</span>{/each}</span>
+				<span
+					>{#each casesSection.next.text.split(/(?=ご相談)/) as phrase}<span class="ph"
+							>{phrase}</span
+						>{/each}</span
+				>
+				<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- Fixed root contact anchor. -->
 				<a href={casesSection.next.href} data-cta={casesSection.next.cta}>
 					{casesSection.next.label}
 					<svg class="arr" viewBox="0 0 24 24" aria-hidden="true"

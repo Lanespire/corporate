@@ -182,9 +182,7 @@
 				{:else if section.id === 's4'}
 					<table class="addons">
 						<thead>
-							<tr
-								><th scope="col">足したいこと</th><th scope="col">料金{tax}</th></tr
-							>
+							<tr><th scope="col">足したいこと</th><th scope="col">料金{tax}</th></tr>
 						</thead>
 						<tbody>
 							{#each facts.addons as row (row.item)}

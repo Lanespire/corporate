@@ -19,7 +19,7 @@
 		if (seconds < 60) return '30_59s';
 		return seconds < 180 ? '60_179s' : '180s_plus';
 	};
-	// Netlify rejects a submission whose honeypot is filled, so it is not counted as a lead.
+	// The Worker rejects a submission whose honeypot is filled, so it is not counted as a lead.
 	const lead = (form, trap) =>
 		window.gtag('event', trap ? 'lead_honeypot' : 'generate_lead', {
 			form_name: form,
@@ -31,7 +31,8 @@
 	);
 	document.addEventListener('click', (event) => {
 		const link = event.target instanceof Element ? event.target.closest('a[data-cta]') : null;
-		if (link) window.gtag('event', 'cta_click', { cta_name: link.dataset.cta, transport_type: 'beacon' });
+		if (link)
+			window.gtag('event', 'cta_click', { cta_name: link.dataset.cta, transport_type: 'beacon' });
 	});
 	document.addEventListener('submit', (event) => {
 		const form = event.target;

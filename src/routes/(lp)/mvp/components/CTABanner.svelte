@@ -12,7 +12,7 @@
 	let state: 'idle' | 'sending' | 'success' | 'error' = 'idle';
 	let errorMessage = '';
 
-	async function submit() {
+	async function submit(event: SubmitEvent) {
 		if (typeof window === 'undefined') return;
 		if (state === 'sending') return;
 
@@ -21,6 +21,10 @@
 
 		const body = new SvelteURLSearchParams();
 		body.append('form-name', 'mvp-contact');
+		body.append(
+			'bot-field',
+			String(new FormData(event.currentTarget as HTMLFormElement).get('bot-field') ?? '')
+		);
 		body.append('name', form.name);
 		body.append('email', form.email);
 		body.append('company', form.company);
@@ -158,14 +162,7 @@
 					</div>
 				</div>
 			{:else}
-				<form
-					class="cta-form"
-					name="mvp-contact"
-					method="POST"
-					data-netlify="true"
-					data-netlify-honeypot="bot-field"
-					on:submit|preventDefault={submit}
-				>
+				<form class="cta-form" name="mvp-contact" method="POST" on:submit|preventDefault={submit}>
 					<input type="hidden" name="form-name" value="mvp-contact" />
 					<p class="visually-hidden">
 						<label>Do not fill this out: <input name="bot-field" /></label>
@@ -223,7 +220,8 @@
 						<p class="form-error" role="alert">{errorMessage}</p>
 					{/if}
 					<p class="form-note">
-						このサイトは利用状況の把握に Google アナリティクスを使っています。フォームの入力内容は送りません。
+						このサイトは利用状況の把握に Google
+						アナリティクスを使っています。フォームの入力内容は送りません。
 					</p>
 				</form>
 			{/if}

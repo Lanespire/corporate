@@ -11,8 +11,8 @@
 - **スタイリング**: CSS Variables + Custom CSS
 - **3Dグラフィックス**: Three.js
 - **アニメーション**: GSAP (GreenSock Animation Platform)
-- **フォーム**: Netlify Forms
-- **デプロイ**: 静的サイト生成 (SSG)
+- **フォーム**: Cloudflare Email Service
+- **デプロイ**: Cloudflare Workers + Static Assets (SSG)
 
 ## 🎨 デザイン特徴
 
@@ -118,22 +118,38 @@ npm run preview
 1. 画像ファイルを `static/` ディレクトリに配置
 2. コンポーネント内で `/filename.ext` として参照
 
-## 📧 お問い合わせフォーム (Netlify Forms)
+## 📧 お問い合わせフォーム
 
-Netlify Formsを使用した無料のフォーム処理が設定済みです：
-
-1. Netlifyでサイトをデプロイ
-2. フォームが自動的に有効化される
-3. 送信されたメッセージはNetlifyダッシュボードで確認可能
+本番の3つのフォームは Worker が受け付け、Cloudflare Email Service の送信元 `website@notify.lanespire.com` から `info@lanespire.com` に通知します。受信は Google Workspace で行います。新しい問い合わせは Netlify Forms に保存されません。移行中に旧サイトへ届いた分は Netlify でも確認してください。
 
 ## 🚀 デプロイ
 
-### Netlify (推奨)
+### Cloudflare Workers（本番）
 
-1. GitHubリポジトリをNetlifyに接続
-2. ビルドコマンド: `npm run build`
-3. 公開ディレクトリ: `build`
-4. 自動デプロイが設定される
+Node 22 以上と Wrangler 4.142.0 で確認。作業ディレクトリで `wrangler whoami` のアカウントが Lanespire であることを確認する。既存の法人プロファイルを使う場合は `wrangler auth activate lanespire` でこのディレクトリに紐付ける。
+
+```sh
+npm ci
+npm test
+wrangler deploy --env production --dry-run
+wrangler dev --local
+```
+
+Wrangler が Cloudflare 用のプライバシー表記で静的サイトをビルドする。ローカルと検証版では `/`、`/?preview=mvp`、`/?preview=launch-lp` を確認できる。問い合わせは実送信せず 503 を返す。公開承認後に `wrangler deploy --env=""` で検証版を公開する。デモと営業資料は公開版で既存の Worker に接続する。ローカル単体では接続できない。公開版で実在する資料URLを開くと閲覧は計測対象になる。
+
+### 自動デプロイ
+
+Cloudflare Workers Builds で GitHub の `master` に接続する。プロダクション以外のブランチの自動デプロイは無効にする。
+
+- ルートディレクトリはリポジトリ直下
+- ビルドコマンドは `npm test && npm run check`
+- デプロイコマンドは `npx wrangler@4.142.0 deploy --env production`
+
+Wrangler のカスタムビルドが `npm run build` を実行する。手動で更新する場合も同じデプロイコマンドを使う。反映後は Workers Builds の対象コミットとデプロイ結果、トップ、www、両 LP、名刺、デモ、資料を確認する。フォームの実送信は受信先に通知される。
+
+本番の4ホストは Cloudflare DNS のプロキシを有効にし、`wrangler.jsonc` の Workers Routes で全パスを処理する。Worker は静的ファイルを ASSETS から配信し、デモと営業資料にはサービスバインディングを使う。メールと security 関連のレコードは別に管理する。
+
+問題があれば `wrangler deployments list --env production` で正常版を特定し、`wrangler rollback <version-id> --env production` で切り戻す。次の自動デプロイに備えて原因となった変更を Git 側でも修正する。
 
 ## 📞 サポート
 

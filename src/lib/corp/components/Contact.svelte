@@ -72,7 +72,9 @@
 				signal: controller.signal
 			});
 			if (!response.ok) throw new Error(`HTTP ${response.status}`);
-			window.dispatchEvent(new CustomEvent('lanespire:lead', { detail: { form: 'contact', trap } }));
+			window.dispatchEvent(
+				new CustomEvent('lanespire:lead', { detail: { form: 'contact', trap } })
+			);
 			submission = null;
 			fields = { ...empty };
 			contactSubject.set('');
@@ -159,8 +161,6 @@
 				name="contact"
 				method="POST"
 				action="/"
-				data-netlify="true"
-				data-netlify-honeypot="bot-field"
 				onsubmit={review}
 			>
 				<input type="hidden" name="form-name" value="contact" />

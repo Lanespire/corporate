@@ -25,7 +25,10 @@
 	<!-- Open Graph -->
 	<meta property="og:type" content="website" />
 	<meta property="og:site_name" content="Lanespire MVP" />
-	<meta property="og:title" content="MVP開発｜最短7日で初回デモ・¥500,000〜（税抜）｜Lanespire MVP" />
+	<meta
+		property="og:title"
+		content="MVP開発｜最短7日で初回デモ・¥500,000〜（税抜）｜Lanespire MVP"
+	/>
 	<meta
 		property="og:description"
 		content="MVP開発を、1つの体験に絞って始める検証パッケージ。認証・DB・簡易管理画面込みでブラウザから触れる状態へ。MVP検証 Lite は¥500,000〜（税抜）。"
@@ -38,7 +41,10 @@
 
 	<!-- Twitter Card -->
 	<meta name="twitter:card" content="summary_large_image" />
-	<meta name="twitter:title" content="MVP開発｜最短7日で初回デモ・¥500,000〜（税抜）｜Lanespire MVP" />
+	<meta
+		name="twitter:title"
+		content="MVP開発｜最短7日で初回デモ・¥500,000〜（税抜）｜Lanespire MVP"
+	/>
 	<meta
 		name="twitter:description"
 		content="MVP開発を、1つの体験に絞って始める検証パッケージ。認証・DB・簡易管理画面込みでブラウザから触れる状態へ。MVP検証 Lite は¥500,000〜（税抜）。"

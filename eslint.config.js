@@ -66,7 +66,7 @@ export default tseslint.config(
 			'svelte.config.js',
 			'static/corporate/client.js',
 			'static/templates/experience.js',
-			'netlify/edge-functions/host-rewrite.js'
+			'static/analytics.js'
 		],
 		languageOptions: {
 			parserOptions: {
