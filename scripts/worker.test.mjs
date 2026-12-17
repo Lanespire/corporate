@@ -101,3 +101,20 @@ test('demo and deck use their own services without forwarding site credentials',
 		['deck', 'https://lanespire-deck.motoki-takahashi.workers.dev/d/example/view', 'POST', 'test']
 	]);
 });
+
+test('the public site, www redirect and NFC cards work without an origin server', async () => {
+	const env = {
+		ASSETS: { fetch: async () => new Response('site') },
+		EMAIL: {}
+	};
+	const root = 'https://lanespire.com/';
+	const page = await worker.fetch(new Request(root), env);
+	assert.equal(await page.text(), 'site');
+	assert.equal(page.headers.has('x-robots-tag'), false);
+	const www = await worker.fetch(new Request('https://www.lanespire.com/card?ref=nfc'), env);
+	assert.equal(www.status, 301);
+	assert.equal(www.headers.get('location'), root + 'card?ref=nfc');
+	const card = await worker.fetch(new Request(www.headers.get('location')), env);
+	assert.equal(card.status, 302);
+	assert.equal(card.headers.get('location'), root + '?ref=nfc');
+});

@@ -149,6 +149,8 @@ Wrangler のカスタムビルドが `npm run build` を実行する。手動で
 
 本番の4ホストは Cloudflare DNS のプロキシを有効にし、`wrangler.jsonc` の Workers Routes で全パスを処理する。Worker は静的ファイルを ASSETS から配信し、デモと営業資料にはサービスバインディングを使う。メールと security 関連のレコードは別に管理する。
 
+Web の DNS はルートの A を `192.0.2.1`、www と両 LP の CNAME をルートに設定する。いずれもプロキシを有効にする。これは [Cloudflare が案内するオリジンサーバー不要の設定](https://developers.cloudflare.com/fundamentals/manage-domains/redirect-domain/) で、DNS のみへ変更するとサイトに接続できなくなる。
+
 問題があれば `wrangler deployments list --env production` で正常版を特定し、`wrangler rollback <version-id> --env production` で切り戻す。次の自動デプロイに備えて原因となった変更を Git 側でも修正する。
 
 ## 📞 サポート
