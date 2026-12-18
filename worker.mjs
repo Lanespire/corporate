@@ -49,6 +49,12 @@ export default {
 			url.hostname = 'lanespire.com';
 			return Response.redirect(url, 301);
 		}
+		if (path === '/analytics-key' && request.method === 'GET') {
+			const key = env.POSTHOG_PROJECT_KEY || '';
+			return new Response(/^phc_[a-zA-Z0-9_-]+$/.test(key) ? key : '', {
+				headers: { 'Cache-Control': 'no-store' }
+			});
+		}
 		if (path === '/' && request.method === 'POST') return submit(request, env);
 		if (path === '/card') return Response.redirect(new URL('/' + url.search, url), 302);
 		const lp = path.match(/^\/(mvp|launch-lp)(?:\.html)?(?:\/(.*))?$/);
