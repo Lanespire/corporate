@@ -435,7 +435,7 @@ with sync_playwright() as p:
         found = [w for w in PERSONAL + ['Fanstok', '業務委託', '体制', '担当範囲', '稼働', 'お客様の声', 'お客さまの声', '選ばれ', '導入実績', 'ゼロから', '一貫して', '新規開発', '開発しました', '構築しました', 'ドル'] if w in example_text]
         check(f'{name}: the examples carry no personal, team or customer-voice wording: {found}', not found)
         links = lp_page.locator('#examples a').all()
-        check(f'{name}: each example opens the public site in a new tab', len(links) == 4 and all(a.get_attribute('target') == '_blank' and a.get_attribute('rel') == 'noopener' for a in links))
+        check(f'{name}: each example opens the public site in a new tab', len(links) == 4 and all(a.get_attribute('target') == '_blank' and set((a.get_attribute('rel') or '').split()) == {'noopener', 'external'} for a in links))
         for shot in lp_page.locator('#examples img').all():
             shot.scroll_into_view_if_needed()
         lp_page.wait_for_function('[...document.querySelectorAll("#examples img")].every((i) => i.complete && i.naturalWidth > 0)', timeout=15000)

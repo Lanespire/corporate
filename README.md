@@ -164,3 +164,7 @@ Web の DNS はルートの A を `192.0.2.1`、www と両 LP の CNAME をル�
 
 PR / push では GitHub Actions の CI は自動実行しません（`workflow_dispatch` のみ）。
 push 前は husky pre-push の `ci:local` を回してください。重い e2e は含めません。
+
+### アクセス解析
+
+本番 Worker の POSTHOG_PROJECT_KEY には PostHog の公開用プロジェクトキーだけを設定する。管理用キーは使わない。未設定時は GA4 だけが動く。サイト別の集計には business と $host を使う。問い合わせ内容、URL の引数、エラー本文は送らない。

@@ -118,3 +118,16 @@ test('the public site, www redirect and NFC cards work without an origin server'
 	assert.equal(card.status, 302);
 	assert.equal(card.headers.get('location'), root + '?ref=nfc');
 });
+
+test('analytics exposes only a public ingestion key', async () => {
+	const request = new Request('https://example.org/analytics-key');
+	for (const [key, expected] of [
+		['phc_fixture', 'phc_fixture'],
+		['private', ''],
+		[undefined, '']
+	]) {
+		const response = await worker.fetch(request, { POSTHOG_PROJECT_KEY: key });
+		assert.equal(response.headers.get('cache-control'), 'no-store');
+		assert.equal(await response.text(), expected);
+	}
+});
