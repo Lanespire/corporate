@@ -16,10 +16,11 @@
 	const visitor = key && crypto.randomUUID();
 	let errors = 0;
 	function capture(event, type) {
-		if (!key) return;
+		if (!key || location.pathname.startsWith('/d/')) return;
 		const properties = {
 			business,
 			$host: host,
+			$pathname: location.pathname === '/guides/mvp-development-cost' ? location.pathname : '/',
 			$process_person_profile: false,
 			$geoip_disable: true
 		};
@@ -41,6 +42,7 @@
 			.catch(() => {});
 	}
 	capture('$pageview');
+	window.addEventListener('lanespire:pageview', () => capture('$pageview'));
 	window.addEventListener('error', () => capture('$exception', 'BrowserError'));
 	window.addEventListener('unhandledrejection', () => capture('$exception', 'UnhandledRejection'));
 	const id = 'G-JZMQNH9G57';
