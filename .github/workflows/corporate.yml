@@ -37,6 +37,8 @@ jobs:
         env:
           CASE_PLAN: ${{ inputs.case_plan }}
         run: python3 scripts/try-case-plan.py "$CASE_PLAN"
+      - name: Worker form responses
+        run: npm test
       - name: Type checks
         run: npm run check
       - name: Production build including existing service LPs
@@ -63,8 +65,12 @@ jobs:
         run: |
           python scripts/serve-build.py 8765 build > /tmp/corporate-server.log 2>&1 &
           for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8765/ > /dev/null && break; sleep 1; done
-          python scripts/qa-corporate.py
-          MATCHING_QA_BASE_URL=http://127.0.0.1:8765 python scripts/qa-matching-showcase.py
+          python scripts/qa-corporate.py & corporate=$!
+          python scripts/qa-launch-form.py & form=$!
+          MATCHING_QA_BASE_URL=http://127.0.0.1:8765 python scripts/qa-matching-showcase.py & showcase=$!
+          failed=0
+          for job in $corporate $form $showcase; do wait $job || failed=1; done
+          exit $failed
       - name: Lighthouse on the built top page (report only)
         if: always()
         run: |
