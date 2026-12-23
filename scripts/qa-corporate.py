@@ -366,15 +366,98 @@ with sync_playwright() as p:
         clock(12); fire({ form: 'contact', trap: false });
         clock(45); fire({ form: 'contact', trap: true });
         clock(90); fire({ form: 'mvp-contact' });
-        const form = document.querySelector('form[name="launch-lp-contact"]');
-        clock(200); form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
-        form.elements.namedItem('bot-field').value = 'filled by a bot';
-        form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+        clock(200); fire({ form: 'launch-lp-contact', trap: false });
+        fire({ form: 'launch-lp-contact', trap: true });
         return [...window.dataLayer].map((a) => [...a]).filter((a) => a[0] === 'event').map((a) => [a[1], a[2].form_name, a[2].lead_time, Object.keys(a[2]).sort().join()]);
     }''')
     keys = 'form_name,lead_time,transport_type'
     check(f'GA4: a filled honeypot is sent as lead_honeypot, not generate_lead, and each carries only the form name and the time since load: {sent}', sent == [['generate_lead', 'contact', 'under_30s', keys], ['lead_honeypot', 'contact', '30_59s', keys], ['generate_lead', 'mvp-contact', '60_179s', keys], ['generate_lead', 'launch-lp-contact', '180s_plus', keys], ['lead_honeypot', 'launch-lp-contact', '180s_plus', keys]])
     wired.close()
+
+    # launch-lp form: every POST is answered here, so nothing is sent.
+    def launch_form(width, answers, javascript=True):
+        ctx = browser.new_context(viewport={'width': width, 'height': 844}, locale='ja-JP', java_script_enabled=javascript)
+        ctx.route(re.compile(r'googletagmanager\.com|google-analytics\.com'), lambda route: route.abort())
+        tab, seen = ctx.new_page(), []
+
+        def answer(route):
+            if route.request.method != 'POST':
+                return route.continue_()
+            seen.append(parse_qs(route.request.post_data or '', keep_blank_values=True))
+            status = answers[min(len(seen), len(answers)) - 1]
+            if status == 'offline':
+                return route.abort('connectionfailed')
+            if status == 'hang':
+                return None
+            route.fulfill(status=status, content_type='text/plain; charset=utf-8', body='test response')
+
+        ctx.route(re.compile('^' + re.escape(base) + '/'), answer)
+        if javascript:
+            tab.add_init_script("window.__leads = []; window.addEventListener('lanespire:lead', (e) => window.__leads.push([e.detail.form, e.detail.trap]));")
+        tab.goto(base + '/launch-lp.html', wait_until='networkidle')
+        return ctx, tab, seen
+
+    typed = {'purpose': '資料請求の獲得', 'deadline': '2週間以内', 'target': '経営者', 'strengths': '早さ', 'references': 'https://example.com/', 'goals': '月20件', 'name': '動作確認担当', 'email': 'qa@example.com'}
+    picked = {'plan': 'Standard', 'assets': 'ほぼ未準備'}
+    everything = {**typed, **picked}
+
+    def fill_launch(tab):
+        for key, value in typed.items():
+            tab.locator(f'.contact-form [name="{key}"]').fill(value)
+        for key, value in picked.items():
+            tab.locator(f'.contact-form [name="{key}"]').select_option(value)
+
+    def kept(tab):
+        return {key: tab.locator(f'.contact-form [name="{key}"]').input_value() for key in everything} == everything
+
+    for width in [390, 1440]:
+        for status, words in [(400, 'ご確認のうえ'), (429, '1分ほど待って'), (502, '時間をおいて'), ('offline', '送信結果を確認できませんでした')]:
+            ctx, tab, seen = launch_form(width, [status, 200])
+            fill_launch(tab)
+            tab.locator('.submit-btn').click()
+            tab.wait_for_selector('.form-error')
+            label = f'launch-lp form {width} {status}'
+            check(f'{label}: the page and every entry stay', tab.url == base + '/launch-lp.html' and kept(tab))
+            check(f'{label}: the message fits, resend comes first and mail second', words in tab.locator('.form-error').inner_text() and tab.locator('.submit-btn').inner_text() == 'もう一度送信する' and tab.locator('.form-error a').get_attribute('href') == 'mailto:info@lanespire.com')
+            check(f'{label}: the message has focus and is on screen', tab.evaluate('(() => { const e = document.querySelector(".form-error"), r = e.getBoundingClientRect(); return document.activeElement === e && r.top >= 0 && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth; })()'))
+            check(f'{label}: a failure is not a lead', tab.evaluate('window.__leads') == [] and len(seen) == 1)
+            tab.screenshot(path=str(out / f'launch-lp-form-{status}-{width}.png'))
+            tab.locator('.submit-btn').click()
+            tab.wait_for_selector('.form-success')
+            check(f'{label}: a resend that is accepted is one lead', tab.evaluate('window.__leads') == [['launch-lp-contact', False]] and len(seen) == 2 and seen[0] == seen[1])
+            ctx.close()
+        ctx, tab, seen = launch_form(width, [200])
+        fill_launch(tab)
+        tab.locator('.contact-form').evaluate('(f) => { f.requestSubmit(); f.requestSubmit(); f.requestSubmit(); }')
+        tab.wait_for_selector('.form-success')
+        check(f'launch-lp form {width}: repeated submits post once and count one lead', len(seen) == 1 and tab.evaluate('window.__leads') == [['launch-lp-contact', False]])
+        check(f'launch-lp form {width}: every field name and value is posted', seen[0] == {'form-name': ['launch-lp-contact'], 'bot-field': [''], **{k: [v] for k, v in everything.items()}})
+        check(f'launch-lp form {width}: acceptance shows in the page with focus', tab.url == base + '/launch-lp.html' and '受け付けました' in tab.locator('.form-success').inner_text() and tab.evaluate('document.activeElement.classList.contains("form-success")'))
+        tab.screenshot(path=str(out / f'launch-lp-form-200-{width}.png'))
+        ctx.close()
+
+    ctx, tab, seen = launch_form(390, ['hang'])
+    fill_launch(tab)
+    tab.locator('.submit-btn').click()
+    check('launch-lp form: the button is off while sending', tab.locator('.submit-btn').is_disabled() and tab.locator('.submit-btn').inner_text() == '送信中…')
+    tab.wait_for_selector('.form-error', timeout=20000)
+    check('launch-lp form: no answer in 15 seconds is an unknown result and keeps the entries', '送信結果を確認できませんでした' in tab.locator('.form-error').inner_text() and kept(tab) and tab.evaluate('window.__leads') == [])
+    ctx.close()
+
+    ctx, tab, seen = launch_form(390, [400])
+    fill_launch(tab)
+    tab.locator('[name="bot-field"]').evaluate('(e) => { e.value = "filled by a bot"; }')
+    tab.locator('.submit-btn').click()
+    tab.wait_for_selector('.form-error')
+    check('launch-lp form: a rejected honeypot is marked and never a normal lead', tab.evaluate('window.__leads') == [['launch-lp-contact', True]] and seen[0]['bot-field'] == ['filled by a bot'])
+    ctx.close()
+
+    ctx, tab, seen = launch_form(390, [200], javascript=False)
+    fill_launch(tab)
+    tab.locator('.submit-btn').click()
+    tab.wait_for_load_state()
+    check('launch-lp form: without JavaScript the plain POST still carries every field', len(seen) == 1 and seen[0] == {'form-name': ['launch-lp-contact'], 'bot-field': [''], **{k: [v] for k, v in everything.items()}} and 'test response' in tab.locator('body').inner_text())
+    ctx.close()
     launch_flat = re.sub(r'\s+', '', launch.evaluate(body_text))
     launch_title = 'LP制作 19,800円〜（税抜）・最短5営業日で納品｜Launch LP'
     check('launch-lp: the LP itself is loaded', launch.locator('h1').count() == 1 and launch.locator('form[name="launch-lp-contact"]').count() == 1)

@@ -80,9 +80,4 @@
 		if (link)
 			window.gtag('event', 'cta_click', { cta_name: link.dataset.cta, transport_type: 'beacon' });
 	});
-	document.addEventListener('submit', (event) => {
-		const form = event.target;
-		if (form instanceof HTMLFormElement && form.dataset.leadOnSubmit && !event.defaultPrevented)
-			lead(form.dataset.leadOnSubmit, Boolean(form.elements.namedItem('bot-field')?.value));
-	});
 })();
