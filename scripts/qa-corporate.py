@@ -366,10 +366,8 @@ with sync_playwright() as p:
         clock(12); fire({ form: 'contact', trap: false });
         clock(45); fire({ form: 'contact', trap: true });
         clock(90); fire({ form: 'mvp-contact' });
-        const form = document.querySelector('form[name="launch-lp-contact"]');
-        clock(200); form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
-        form.elements.namedItem('bot-field').value = 'filled by a bot';
-        form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+        clock(200); fire({ form: 'launch-lp-contact', trap: false });
+        fire({ form: 'launch-lp-contact', trap: true });
         return [...window.dataLayer].map((a) => [...a]).filter((a) => a[0] === 'event').map((a) => [a[1], a[2].form_name, a[2].lead_time, Object.keys(a[2]).sort().join()]);
     }''')
     keys = 'form_name,lead_time,transport_type'

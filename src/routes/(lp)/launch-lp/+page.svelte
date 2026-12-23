@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { tick } from 'svelte';
+	import { SvelteURLSearchParams } from 'svelte/reactivity';
 	import { resolve } from '$app/paths';
 	import heroImage from '$lib/assets/images/launch_lp_ref_hero.png?enhanced';
 	import problemImage from '$lib/assets/images/launch_lp_ref_problem.png?enhanced';
@@ -158,6 +160,63 @@
 	function toggleFaq(index: number) {
 		openFaq = openFaq === index ? -1 : index;
 	}
+
+	let sendState: 'idle' | 'sending' | 'error' | 'success' = 'idle';
+	let sendMessage = '';
+	const submitLabels = {
+		idle: '導入相談を送信（無料）',
+		sending: '送信中…',
+		error: 'もう一度送信する',
+		success: ''
+	};
+	let sendStatus: HTMLElement | undefined;
+
+	function failureMessage(status: number) {
+		if (status === 0)
+			return '送信結果を確認できませんでした。入力内容は残っています。通信状況をご確認のうえ、もう一度送信してください。';
+		if (status === 429)
+			return '短い時間に送信が続いたため、受け付けできませんでした。入力内容は残っています。1分ほど待ってから、もう一度送信してください。';
+		if (status < 500)
+			return '受け付けできませんでした。入力内容は残っています。LPの目的・お名前・メールアドレスをご確認のうえ、もう一度送信してください。';
+		return '送信できませんでした。入力内容は残っています。時間をおいて、もう一度送信してください。';
+	}
+
+	async function submitContact(event: SubmitEvent) {
+		if (sendState === 'sending') return;
+		const body = new SvelteURLSearchParams();
+		new FormData(event.currentTarget as HTMLFormElement).forEach((value, key) =>
+			body.append(key, String(value))
+		);
+		const trap = Boolean(body.get('bot-field'));
+		sendState = 'sending';
+		sendMessage = '';
+		let status = 0;
+		const controller = new AbortController();
+		const timeout = setTimeout(() => controller.abort(), 15000);
+		try {
+			const response = await fetch('/', {
+				method: 'POST',
+				headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+				body: body.toString(),
+				signal: controller.signal
+			});
+			status = response.status;
+		} catch {
+			status = 0;
+		} finally {
+			clearTimeout(timeout);
+		}
+		const accepted = status >= 200 && status < 300;
+		if (accepted || (trap && status === 400))
+			window.dispatchEvent(
+				new CustomEvent('lanespire:lead', { detail: { form: 'launch-lp-contact', trap } })
+			);
+		sendState = accepted ? 'success' : 'error';
+		sendMessage = accepted ? '' : failureMessage(status);
+		await tick();
+		sendStatus?.focus();
+	}
+
 	const structuredDataHtml = `<script type="application/ld+json">${JSON.stringify({
 		'@context': 'https://schema.org',
 		'@graph': [
@@ -497,114 +556,132 @@
 				<p>LP制作のプロが、目的に合わせて最適なプランをご提案します。</p>
 			</div>
 
-			<form
-				class="contact-form"
-				name="launch-lp-contact"
-				method="POST"
-				data-lead-on-submit="launch-lp-contact"
-			>
-				<input type="hidden" name="form-name" value="launch-lp-contact" />
-				<p class="hp-field">
-					<label>Don't fill this out if you're human: <input name="bot-field" /></label>
-				</p>
-
-				<div class="form-grid">
-					<div class="form-group full">
-						<label for="purpose">LPの目的 <span class="required">*</span></label>
-						<textarea
-							id="purpose"
-							name="purpose"
-							rows="3"
-							placeholder="例：新サービス申込みの獲得、資料請求の獲得 など"
-							required></textarea>
-					</div>
-
-					<div class="form-group">
-						<label for="deadline">希望納期</label>
-						<input
-							type="text"
-							id="deadline"
-							name="deadline"
-							placeholder="例：2週間以内 / 〇月〇日まで"
-						/>
-					</div>
-
-					<div class="form-group">
-						<label for="plan">検討プラン</label>
-						<select id="plan" name="plan">
-							<option value="">選択してください</option>
-							<option value="Light">Light（19,800円・税抜）</option>
-							<option value="Standard">Standard（49,800円・税抜）</option>
-							<option value="Pro">Pro（98,000円・税抜）</option>
-							<option value="未定">未定 / 相談したい</option>
-						</select>
-					</div>
-
-					<div class="form-group full">
-						<label for="target">ターゲット</label>
-						<textarea
-							id="target"
-							name="target"
-							rows="2"
-							placeholder="例：30代女性、中小企業の経営者 など"></textarea>
-					</div>
-
-					<div class="form-group full">
-						<label for="strengths">商品・サービスの強み</label>
-						<textarea
-							id="strengths"
-							name="strengths"
-							rows="2"
-							placeholder="競合と比べた優位性、訴求したいポイント"></textarea>
-					</div>
-
-					<div class="form-group full">
-						<label for="references">競合 / 参考URL</label>
-						<textarea
-							id="references"
-							name="references"
-							rows="2"
-							placeholder="参考にしたいサイトや競合のURL（複数可）"></textarea>
-					</div>
-
-					<div class="form-group">
-						<label for="assets">素材の準備状況</label>
-						<select id="assets" name="assets">
-							<option value="">選択してください</option>
-							<option value="原稿・画像とも用意済み">原稿・画像とも用意済み</option>
-							<option value="原稿のみ用意済み">原稿のみ用意済み</option>
-							<option value="画像のみ用意済み">画像のみ用意済み</option>
-							<option value="ほぼ未準備">ほぼ未準備</option>
-						</select>
-					</div>
-
-					<div class="form-group">
-						<label for="goals">目標CV / 集客チャネル</label>
-						<input
-							type="text"
-							id="goals"
-							name="goals"
-							placeholder="例：月20件の問合せ / 広告・SNSなど"
-						/>
-					</div>
-
-					<div class="form-group">
-						<label for="name">お名前 <span class="required">*</span></label>
-						<input type="text" id="name" name="name" required />
-					</div>
-
-					<div class="form-group">
-						<label for="email">メールアドレス <span class="required">*</span></label>
-						<input type="email" id="email" name="email" required />
-					</div>
+			{#if sendState === 'success'}
+				<div class="contact-form form-success" role="status" tabindex="-1" bind:this={sendStatus}>
+					<strong>導入相談を受け付けました。</strong>
+					<p>内容を確認のうえ、ご連絡いたします。</p>
 				</div>
+			{:else}
+				<form
+					class="contact-form"
+					name="launch-lp-contact"
+					method="POST"
+					aria-busy={sendState === 'sending'}
+					on:submit|preventDefault={submitContact}
+				>
+					<input type="hidden" name="form-name" value="launch-lp-contact" />
+					<p class="hp-field">
+						<label>Don't fill this out if you're human: <input name="bot-field" /></label>
+					</p>
 
-				<button type="submit" class="submit-btn">導入相談を送信（無料）</button>
-				<p class="form-note">
-					このサイトは利用状況の把握に Google
-					アナリティクスを使っています。閲覧や操作の件数と不具合の種類は米国のPostHogに送信します。フォームの入力内容はどちらにも送りません。
-				</p>
-			</form>
+					<div class="form-grid">
+						<div class="form-group full">
+							<label for="purpose">LPの目的 <span class="required">*</span></label>
+							<textarea
+								id="purpose"
+								name="purpose"
+								rows="3"
+								placeholder="例：新サービス申込みの獲得、資料請求の獲得 など"
+								required></textarea>
+						</div>
+
+						<div class="form-group">
+							<label for="deadline">希望納期</label>
+							<input
+								type="text"
+								id="deadline"
+								name="deadline"
+								placeholder="例：2週間以内 / 〇月〇日まで"
+							/>
+						</div>
+
+						<div class="form-group">
+							<label for="plan">検討プラン</label>
+							<select id="plan" name="plan">
+								<option value="">選択してください</option>
+								<option value="Light">Light（19,800円・税抜）</option>
+								<option value="Standard">Standard（49,800円・税抜）</option>
+								<option value="Pro">Pro（98,000円・税抜）</option>
+								<option value="未定">未定 / 相談したい</option>
+							</select>
+						</div>
+
+						<div class="form-group full">
+							<label for="target">ターゲット</label>
+							<textarea
+								id="target"
+								name="target"
+								rows="2"
+								placeholder="例：30代女性、中小企業の経営者 など"></textarea>
+						</div>
+
+						<div class="form-group full">
+							<label for="strengths">商品・サービスの強み</label>
+							<textarea
+								id="strengths"
+								name="strengths"
+								rows="2"
+								placeholder="競合と比べた優位性、訴求したいポイント"></textarea>
+						</div>
+
+						<div class="form-group full">
+							<label for="references">競合 / 参考URL</label>
+							<textarea
+								id="references"
+								name="references"
+								rows="2"
+								placeholder="参考にしたいサイトや競合のURL（複数可）"></textarea>
+						</div>
+
+						<div class="form-group">
+							<label for="assets">素材の準備状況</label>
+							<select id="assets" name="assets">
+								<option value="">選択してください</option>
+								<option value="原稿・画像とも用意済み">原稿・画像とも用意済み</option>
+								<option value="原稿のみ用意済み">原稿のみ用意済み</option>
+								<option value="画像のみ用意済み">画像のみ用意済み</option>
+								<option value="ほぼ未準備">ほぼ未準備</option>
+							</select>
+						</div>
+
+						<div class="form-group">
+							<label for="goals">目標CV / 集客チャネル</label>
+							<input
+								type="text"
+								id="goals"
+								name="goals"
+								placeholder="例：月20件の問合せ / 広告・SNSなど"
+							/>
+						</div>
+
+						<div class="form-group">
+							<label for="name">お名前 <span class="required">*</span></label>
+							<input type="text" id="name" name="name" required />
+						</div>
+
+						<div class="form-group">
+							<label for="email">メールアドレス <span class="required">*</span></label>
+							<input type="email" id="email" name="email" required />
+						</div>
+					</div>
+
+					{#if sendState === 'error'}
+						<p class="form-error" role="alert" tabindex="-1" bind:this={sendStatus}>
+							{sendMessage}
+							<span>
+								うまくいかないときは <a href="mailto:info@lanespire.com">info@lanespire.com</a> へご連絡ください。
+							</span>
+						</p>
+					{/if}
+					<button type="submit" class="submit-btn" disabled={sendState === 'sending'}>
+						{submitLabels[sendState]}
+					</button>
+					<p class="form-note">
+						このサイトは利用状況の把握に Google
+						アナリティクスを使っています。閲覧や操作の件数と不具合の種類は米国のPostHogに送信します。フォームの入力内容はどちらにも送りません。
+					</p>
+				</form>
+			{/if}
 		</section>
 	</main>
 
@@ -1602,6 +1679,48 @@
 			inset 0 -2px 0 rgba(17, 17, 17, 0.18),
 			5px 5px 0 #111;
 		transform: translate(-2px, -2px);
+	}
+
+	.contact-form .submit-btn:disabled {
+		box-shadow: none;
+		cursor: progress;
+		opacity: 0.65;
+		transform: none;
+	}
+
+	.form-error,
+	.form-success p {
+		color: #111;
+		font-size: 14px;
+		line-height: 1.7;
+		margin: 0;
+	}
+
+	.form-error {
+		background: #fff3f3;
+		border: 1px solid #e34c4c;
+		border-radius: 8px;
+		padding: 12px 14px;
+		scroll-margin-top: 96px;
+	}
+
+	.form-error span {
+		display: block;
+	}
+
+	.form-error a {
+		color: inherit;
+		text-decoration: underline;
+	}
+
+	.form-success {
+		align-self: center;
+		scroll-margin-top: 96px;
+	}
+
+	.form-success strong {
+		color: #111;
+		font-size: 18px;
 	}
 
 	.lp-footer {
