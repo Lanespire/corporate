@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { tick } from 'svelte';
 	import { SvelteURLSearchParams } from 'svelte/reactivity';
 
 	// Each line breaks only between these parts.
@@ -11,6 +12,24 @@
 	let form = { name: '', email: '', company: '', message: '' };
 	let state: 'idle' | 'sending' | 'success' | 'error' = 'idle';
 	let errorMessage = '';
+	let status: HTMLElement | undefined;
+	const submitLabels = {
+		idle: '相談内容を送る',
+		sending: '送信中…',
+		error: 'もう一度送る',
+		success: ''
+	};
+
+	// 0 means no answer arrived, so the request may still have been accepted.
+	function failureMessage(code: number) {
+		if (code === 0)
+			return '送信結果を確認できませんでした。受け付け済みの可能性があります。入力内容は残っているので、もう一度送信できます。';
+		if (code === 429)
+			return '短い時間に送信が続いたため、受け付けできませんでした。入力内容は残っています。1分ほど待ってから、もう一度送信してください。';
+		if (code < 500)
+			return '受け付けできませんでした。入力内容は残っています。お名前・メールアドレス・相談したい内容をご確認のうえ、もう一度送信してください。';
+		return '送信できませんでした。入力内容は残っています。時間をおいて、もう一度送信してください。';
+	}
 
 	async function submit(event: SubmitEvent) {
 		if (typeof window === 'undefined') return;
@@ -30,20 +49,33 @@
 		body.append('company', form.company);
 		body.append('message', form.message);
 
+		let code = 0;
+		const controller = new AbortController();
+		const timeout = setTimeout(() => controller.abort(), 15000);
 		try {
 			const res = await fetch('/', {
 				method: 'POST',
 				headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-				body: body.toString()
+				body: body.toString(),
+				signal: controller.signal
 			});
-			if (!res.ok) throw new Error(`HTTP ${res.status}`);
+			code = res.status;
+		} catch {
+			code = 0;
+		} finally {
+			clearTimeout(timeout);
+		}
+
+		if (code >= 200 && code < 300) {
 			window.dispatchEvent(new CustomEvent('lanespire:lead', { detail: { form: 'mvp-contact' } }));
 			state = 'success';
 			form = { name: '', email: '', company: '', message: '' };
-		} catch (err) {
+		} else {
 			state = 'error';
-			errorMessage = '送信に失敗しました。お手数ですが info@lanespire.com まで直接ご連絡ください。';
+			errorMessage = failureMessage(code);
 		}
+		await tick();
+		status?.focus();
 	}
 </script>
 
@@ -143,7 +175,7 @@
 
 		<div id="cta-form" class="form-wrap">
 			{#if state === 'success'}
-				<div class="form-success" role="status">
+				<div class="form-success" role="status" tabindex="-1" bind:this={status}>
 					<svg
 						viewBox="0 0 24 24"
 						fill="none"
@@ -203,8 +235,18 @@
 						</label>
 					</div>
 
+					{#if state === 'error'}
+						<p class="form-error" role="alert" tabindex="-1" bind:this={status}>
+							{errorMessage}
+							<span>
+								重複が気になるときや、うまくいかないときは <a href="mailto:info@lanespire.com"
+									>info@lanespire.com</a
+								> へご連絡ください。
+							</span>
+						</p>
+					{/if}
 					<button class="form-submit" type="submit" disabled={state === 'sending'}>
-						<span>{state === 'sending' ? '送信中…' : '相談内容を送る'}</span>
+						<span>{submitLabels[state]}</span>
 						<svg
 							viewBox="0 0 24 24"
 							fill="none"
@@ -216,9 +258,6 @@
 						>
 					</button>
 
-					{#if state === 'error'}
-						<p class="form-error" role="alert">{errorMessage}</p>
-					{/if}
 					<p class="form-note">
 						このサイトは利用状況の把握に Google
 						アナリティクスを使っています。閲覧や操作の件数と不具合の種類は米国のPostHogに送信します。フォームの入力内容はどちらにも送りません。
@@ -326,7 +365,7 @@
 
 	.badge-label {
 		margin-top: 6px;
-		font-size: 10px;
+		font-size: 12px;
 		font-weight: var(--mvp-fw-semibold);
 		letter-spacing: 0.32em;
 		color: var(--mvp-orange-500);
@@ -603,7 +642,7 @@
 		align-items: center;
 	}
 	.form-grid em {
-		font-size: 10px;
+		font-size: 12px;
 		font-style: normal;
 		font-weight: var(--mvp-fw-bold);
 		letter-spacing: 0.08em;
@@ -687,6 +726,18 @@
 		border: 1px solid rgba(220, 38, 38, 0.35);
 		color: #b91c1c;
 		font-size: 13.5px;
+		line-height: 1.7;
+	}
+	.form-error span {
+		display: block;
+	}
+	.form-error a {
+		color: inherit;
+		text-decoration: underline;
+	}
+	.form-error,
+	.form-success {
+		scroll-margin-top: 120px;
 	}
 
 	.form-success {
