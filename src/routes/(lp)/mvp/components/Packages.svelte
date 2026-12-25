@@ -239,7 +239,7 @@
 		closeModal();
 		if (typeof document === 'undefined') return;
 		requestAnimationFrame(() => {
-			document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+			document.getElementById('cta-form')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 		});
 	}
 
