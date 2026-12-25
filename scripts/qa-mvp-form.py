@@ -55,8 +55,8 @@ SETTLED = '''async (selector) => {
 }'''
 
 
-def in_view(box):
-    return bool(box) and box['focused'] and box['top'] >= max(box['header'], 0) and box['bottom'] <= box['height'] and box['left'] >= 0 and box['right'] <= box['width']
+def in_view(box, focused=True):
+    return bool(box) and (box['focused'] or not focused) and box['top'] >= max(box['header'], 0) and box['bottom'] <= box['height'] and box['left'] >= 0 and box['right'] <= box['width']
 
 
 typed = {'name': '動作確認担当', 'email': 'qa@example.com', 'company': '確認用の会社', 'message': '初回デモの範囲を相談したい'}
@@ -117,6 +117,23 @@ with sync_playwright() as p:
             if answered:
                 tab.locator('.form-submit').click()
                 check(f'{label}: a resend that is accepted is one lead with the same entries', shown(tab, '.form-success') and leads(tab) == ['mvp-contact'] and seen == [posted, posted])
+            ctx.close()
+
+        for opener in ('card', 'details'):
+            label = f'mvp package button {width} {opener}'
+            ctx, tab, seen = mvp_form(width, [200])
+            button = tab.locator('.hero-card__cta')
+            if opener == 'details':
+                tab.locator('.hero-card__detail-link').click()
+                button = tab.locator('.pkg-modal__cta')
+            button.scroll_into_view_if_needed()
+            check(f'{label}: the form is off screen before the click', not in_view(tab.evaluate(SETTLED, '.cta-form [name="name"]'), focused=False))
+            button.click()
+            box = tab.evaluate(SETTLED, '.cta-form [name="name"]')
+            check(f'{label}: the click brings the first field on screen: {box}', in_view(box, focused=False))
+            tab.wait_for_timeout(300)
+            check(f'{label}: the details window is closed, every entry stays and nothing is sent', tab.locator('.pkg-modal').count() == 0 and kept(tab) and seen == [])
+            tab.screenshot(path=str(out / f'mvp-package-button-{opener}-{width}.png'))
             ctx.close()
 
         ctx, tab, seen = mvp_form(width, [200])
