@@ -67,9 +67,10 @@ jobs:
           for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8765/ > /dev/null && break; sleep 1; done
           python scripts/qa-corporate.py & corporate=$!
           python scripts/qa-launch-form.py & form=$!
+          python scripts/qa-mvp-form.py & mvp=$!
           MATCHING_QA_BASE_URL=http://127.0.0.1:8765 python scripts/qa-matching-showcase.py & showcase=$!
           failed=0
-          for job in $corporate $form $showcase; do wait $job || failed=1; done
+          for job in $corporate $form $mvp $showcase; do wait $job || failed=1; done
           exit $failed
       - name: Lighthouse on the built top page (report only)
         if: always()
