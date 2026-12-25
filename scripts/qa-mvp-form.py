@@ -10,7 +10,10 @@ from playwright.sync_api import TimeoutError as NotShown, sync_playwright
 
 parser = argparse.ArgumentParser()
 parser.add_argument('--url', default='http://127.0.0.1:8765')
-base = parser.parse_args().url.rstrip('/')
+parser.add_argument('--width', type=int, choices=[390, 1440], help='check one width only, so both can run at once')
+args = parser.parse_args()
+base = args.url.rstrip('/')
+widths = [args.width] if args.width else [390, 1440]
 out = Path(os.environ.get('QA_OUTPUT', 'qa-results'))
 out.mkdir(exist_ok=True, parents=True)
 results = []
@@ -19,7 +22,7 @@ results = []
 def check(name, value):
     """Record and go on, so one run lists every failing case."""
     results.append({'name': name, 'passed': bool(value)})
-    (out / 'mvp-form-report.json').write_text(json.dumps(results, ensure_ascii=False, indent=2))
+    (out / f'mvp-form-report-{widths[0]}.json').write_text(json.dumps(results, ensure_ascii=False, indent=2))
     if not value:
         print(f'FAIL: {name}', flush=True)
 
@@ -93,7 +96,7 @@ with sync_playwright() as p:
     def leads(tab):
         return tab.evaluate('window.__leads')
 
-    for width in [390, 1440]:
+    for width in widths:
         for status, words in [('hang', '受け付け済みの可能性があります'), ('offline', '受け付け済みの可能性があります'), (400, 'ご確認のうえ'), (429, '1分ほど待って'), (502, '時間をおいて')]:
             label = f'mvp form {width} {status}'
             ctx, tab, seen = mvp_form(width, [status, 200])
@@ -129,17 +132,18 @@ with sync_playwright() as p:
         tab.screenshot(path=str(out / f'mvp-form-200-{width}.png'))
         ctx.close()
 
-    ctx, tab, seen = mvp_form(390, [400])
-    tab.locator('.cta-form [name="bot-field"]').evaluate('(e) => { e.value = "filled by a bot"; }')
-    tab.locator('.form-submit').click()
-    check('mvp form: a filled honeypot is posted, refused and not a lead', shown(tab, '.form-error') and [s['bot-field'] for s in seen] == [['filled by a bot']] and leads(tab) == [])
-    ctx.close()
+    if 390 in widths:
+        ctx, tab, seen = mvp_form(390, [400])
+        tab.locator('.cta-form [name="bot-field"]').evaluate('(e) => { e.value = "filled by a bot"; }')
+        tab.locator('.form-submit').click()
+        check('mvp form: a filled honeypot is posted, refused and not a lead', shown(tab, '.form-error') and [s['bot-field'] for s in seen] == [['filled by a bot']] and leads(tab) == [])
+        ctx.close()
 
-    ctx, tab, seen = mvp_form(390, [200], javascript=False)
-    tab.locator('.form-submit').click()
-    tab.wait_for_load_state()
-    check('mvp form: without JavaScript the plain POST still carries every field', seen == [posted] and 'test response' in tab.locator('body').inner_text())
-    ctx.close()
+        ctx, tab, seen = mvp_form(390, [200], javascript=False)
+        tab.locator('.form-submit').click()
+        tab.wait_for_load_state()
+        check('mvp form: without JavaScript the plain POST still carries every field', seen == [posted] and 'test response' in tab.locator('body').inner_text())
+        ctx.close()
     browser.close()
 
 failed = [r['name'] for r in results if not r['passed']]

@@ -67,10 +67,9 @@ jobs:
           for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8765/ > /dev/null && break; sleep 1; done
           python scripts/qa-corporate.py & corporate=$!
           python scripts/qa-launch-form.py & form=$!
-          python scripts/qa-mvp-form.py & mvp=$!
           MATCHING_QA_BASE_URL=http://127.0.0.1:8765 python scripts/qa-matching-showcase.py & showcase=$!
           failed=0
-          for job in $corporate $form $mvp $showcase; do wait $job || failed=1; done
+          for job in $corporate $form $showcase; do wait $job || failed=1; done
           exit $failed
       - name: Lighthouse on the built top page (report only)
         if: always()
@@ -98,4 +97,41 @@ jobs:
           path: |
             build/
             qa-results/
+          retention-days: 14
+
+  # Its own machine, so the extra browsers do not slow the timing checks above.
+  mvp-form:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Build the site and install the browser side by side
+        run: |
+          (npm i && npm run build) & build=$!
+          (pip install playwright==1.57.0 && python -m playwright install --with-deps chromium) & browser=$!
+          failed=0
+          for job in $build $browser; do wait $job || failed=1; done
+          exit $failed
+      - name: mvp form checks, one process per width (no real contact submissions)
+        run: |
+          python scripts/serve-build.py 8765 build > /tmp/mvp-server.log 2>&1 &
+          for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8765/ > /dev/null && break; sleep 1; done
+          python scripts/qa-mvp-form.py --width 390 & phone=$!
+          python scripts/qa-mvp-form.py --width 1440 & desktop=$!
+          failed=0
+          for job in $phone $desktop; do wait $job || failed=1; done
+          exit $failed
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mvp-form-${{ github.sha }}
+          path: qa-results/
           retention-days: 14
